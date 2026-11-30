@@ -1,0 +1,47 @@
+---
+Language: Cpp
+BasedOnStyle: LLVM
+Standard: c++20
+
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+
+ColumnLimit: 100
+
+# One-line ifs are allowed only when there is no else
+# These are allowed:
+#   if (x) continue; // Preferred for break, continue and return
+#   if (x) { continue; } // Preferred for short expressions like i += 1
+#   if (x) { ... } else { ... }
+AllowShortIfStatementsOnASingleLine: WithoutElse
+AllowShortLoopsOnASingleLine: false
+AllowShortCaseLabelsOnASingleLine: false
+AllowShortBlocksOnASingleLine: Empty
+AllowShortFunctionsOnASingleLine: Empty
+AllowShortLambdasOnASingleLine: Empty
+AllowShortEnumsOnASingleLine: Empty
+
+InsertBraces: true
+RemoveBracesLLVM: false
+BreakBeforeBraces: Attach
+
+BinPackParameters: false
+BinPackArguments: false
+AlignAfterOpenBracket: BlockIndent
+AllowAllParametersOfDeclarationOnNextLine: false
+AllowAllArgumentsOnNextLine: false
+
+BreakTemplateDeclarations: Yes
+
+# Results in `T* p` and `T& r` instead of `T *p` and `T &r`
+PointerAlignment: Left
+ReferenceAlignment: Pointer
+
+SpaceBeforeParens: ControlStatements
+SpacesInAngles: Never
+
+AlignConsecutiveAssignments: false
+AlignConsecutiveDeclarations: false
+FixNamespaceComments: true
+SortIncludes: CaseSensitive
