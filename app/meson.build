@@ -1,6 +1,6 @@
-convergence_cli = executable(
+executable(
   'convergence',
   'main.cpp',
-  dependencies : convergence_dep,
-  install : true,
+  dependencies: convergence_dep,
+  install: true,
 )
