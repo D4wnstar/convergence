@@ -1,6 +1,7 @@
 #include "convergence/ode/euler.hpp"
+#include "convergence/ode/problem.hpp"
+#include "convergence/ode/solver.hpp"
 #include <iostream>
-#include <vector>
 
 int main() {
     auto dahlquist = [](double, double x) { return -2.0 * x; };
@@ -9,19 +10,16 @@ int main() {
     const double t_end = 5.0;
     const double delta_t = 0.1;
 
-    std::vector<double> ts{t_0};
-    std::vector<double> xs{x_0};
-    double x = x_0;
-    double t = t_0;
-    while (t < t_end) {
-        x = euler(t, x, delta_t, dahlquist);
-        t += delta_t;
-        ts.push_back(t);
-        xs.push_back(x);
-    }
+    using namespace conv;
+
+    const ode::Problem problem{t_0, x_0, dahlquist};
+    const ode::SolverOptions options{delta_t, t_end};
+    const ode::Solver solver{problem, options, ode::euler};
+
+    const auto results = solver.solve();
 
     std::cout << "x values:\n";
-    for (double x : xs) {
+    for (double x : results.points) {
         std::cout << x << ", ";
     }
     std::cout << "\n";

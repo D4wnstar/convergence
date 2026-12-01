@@ -1,5 +1,6 @@
 convergence_sources = files(
   'ode/euler.cpp',
+  'ode/solver.cpp',
 )
 
 libconvergence = library(
