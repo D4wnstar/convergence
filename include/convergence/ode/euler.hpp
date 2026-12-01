@@ -1,3 +1,6 @@
 #pragma once
 
-void test_fn(int num);
+using Derivative = double(double);
+
+// x_{n+1} = x_n + Delta t * f(t_n)
+double euler(double t_n, double x_n, double delta_t, Derivative f);

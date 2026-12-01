@@ -15,4 +15,8 @@ public_inc = include_directories('include')
 subdir('src')
 subdir('app')
 
+if get_option('tests')
+    subdir('tests')
+endif
+
 install_subdir('include/convergence', install_dir: get_option('includedir'))
