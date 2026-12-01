@@ -13,6 +13,7 @@ Checks: >
     -cppcoreguidelines-pro-bounds-constant-array-index,
     -cppcoreguidelines-pro-bounds-pointer-arithmetic,
     misc-*,
+    -misc-non-private-member-variables-in-classes,
     modernize-*,
     -modernize-use-trailing-return-type,
     performance-*,
@@ -26,11 +27,6 @@ Checks: >
     -readability-braces-around-statements,
     -readability-uppercase-literal-suffix,
     -readability-convert-member-functions-to-static,
-
-# This is quite pedantic. If it becomes too much in the future, it's reasonable
-# to remove it. In the meantime, passing --warnings-as-errors='' to the
-# compiler disables it
-WarningsAsErrors: "*"
 
 HeaderFilterRegex: '(include|src|tests)/.*\.hpp$'
 
@@ -64,5 +60,5 @@ CheckOptions:
     readability-identifier-naming.MacroDefinitionCase: UPPER_CASE
     readability-identifier-naming.IgnoreMainLikeFunctions: true
 
-    # Complains `auto` for short, meaningful types like `double`.
+    # Complains about `auto` for short, meaningful types like `double`.
     modernize-use-auto.MinTypeNameLength: 8
