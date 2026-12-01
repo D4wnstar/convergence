@@ -23,10 +23,9 @@ The project uses:
 - Meson as the build system, test runner and package manager (with a CMake-compatible config).
 - clang-format for style enforcement.
 - clang-tidy for linting.
+- doctest for testing.
 
 Conan may be adopted in the future if binary dependencies (e.g., OpenBLAS) are adopted.
-
-==TODO: Refresh on CTest and choose a testing framework==
 
 ## Architecture
 
