@@ -20,7 +20,7 @@ Build an extensible C++23 library and user interface that implements many relate
 
 The project uses:
 
-- Meson as the build system and for package management (with a CMake-compatible config).
+- Meson as the build system, test runner and package manager (with a CMake-compatible config).
 - clang-format for style enforcement.
 - clang-tidy for linting.
 

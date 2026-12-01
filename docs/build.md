@@ -1,20 +1,20 @@
 # Build instructions
 
-Convergence is built using [Meson]. The build profiles are under the `meson/profiles` folder. To set up the build environment, run
+Convergence is built using [Meson]. To set up the build environment, run
 
 ```bash
-meson setup [build-folder] --native-file=[profile-file]
+meson setup [build-folder] [options]
 ```
 
-where `[build-folder]` is the folder you want to put the compilation artifacts into (e.g., `build`) and `[profile-file]` is the path to the profile you want to use (e.g., `meson/profiles/debug.ini`). For example, `meson setup build --native-file=meson/profiles/debug.ini`.
+where `[build-folder]` is the folder you want to put the compilation artifacts into (e.g., `build`) and `[options]` are Meson [built-in options].
 
 By default, Meson will use the first C++ compiler it finds. Usually that's `g++`. If you want to use a different compiler, you can tell Meson during setup by setting the `CC` and `CXX` environment variables to the corresponding C/C++ compiler command. If you use Clang, for instance, setup using
 
 ```bash
-CC=clang CXX=clang++ meson setup [build-folder] --native-file=[profile-file]
+CC=clang CXX=clang++ meson setup [build-folder] [options]
 ```
 
-If you need to reset your setup, either delete the build folder manually or rerun your `meson setup` command with the `--wipe` option.
+If you need to reset your setup, rerun your `meson setup` command with the `--reconfigure` option.
 
 Once set up, you're done. Just run
 
@@ -24,17 +24,21 @@ meson compile -C [build-folder]
 
 and Meson will compile everything.
 
-Each build folder is its own independent environment. You can have a different build folder for every profile, like `build-debug`, `build-release` and `build-sanitizers`.
+## Build types
 
-## Profiles
+You can choose the build type at setup-time using the [built-in options]. You can use the following as a starting point.
 
-The provided profiles are Meson [native files]. They are currently used to have access to debug and release build types, as well as builds with sanitizers (address + UB):
+```bash
+# Debug builds
+meson setup build
 
-- `debug.ini` is for debug builds. Meant for development.
-- `release.ini` is -O3 optimized and strips assertions. Meant for production.
-- `asan-ubsan.ini` adds address and UB sanitizers. Basically a debug build with `-fsanitize=address,undefined`.
+# Release builds
+meson setup build-rel --buildtype release
 
-You can always override any Meson setting by passing `-D[option]` to `meson compile`, such as `-Db_sanitize=address` to activate ASan only.
+# Address and UB sanitizer
+meson setup build-san -Db_sanitize=address,undefined
+# If using Clang, also add -Db_lundef=false
+```
 
 [Meson]: https://mesonbuild.com
-[native files]: https://mesonbuild.com/Machine-files.html
+[built-in options]: https://mesonbuild.com/Builtin-options.html#details-for-buildtype
