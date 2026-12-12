@@ -1,6 +1,8 @@
 convergence_sources = files(
   'ode/euler.cpp',
   'ode/solver.cpp',
+  'io/persistence.cpp',
+  'ir/table.cpp'
 )
 
 libconvergence = library(

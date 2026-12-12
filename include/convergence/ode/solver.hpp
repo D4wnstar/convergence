@@ -1,14 +1,18 @@
 #pragma once
 
+#include "convergence/ir/table.hpp"
 #include "convergence/ode/problem.hpp"
 #include <vector>
 
 namespace conv::ode {
+
 using Method = double(double t_n, double x_n, double delta_t, Derivative* f);
 
 struct SimulationResults {
     std::vector<double> times;
     std::vector<double> points;
+
+    [[nodiscard]] conv::ir::Table to_table() const;
 };
 
 struct SolverOptions {
@@ -30,4 +34,5 @@ class Solver {
 
     [[nodiscard]] SimulationResults solve() const;
 };
+
 } // namespace conv::ode
