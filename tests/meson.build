@@ -9,4 +9,12 @@ euler_test = executable(
   install: false,
 )
 
-test('test euler', euler_test, suite: 'ode')
+ode_experiments_test = executable(
+  'test-ode-experiments',
+  'ode/experiments.cpp',
+  dependencies: [convergence_dep, doctest_impl_dep],
+  install: false,
+)
+
+test('test Euler', euler_test, suite: 'ode')
+test('test ODE experiments', ode_experiments_test, suite: 'ode')

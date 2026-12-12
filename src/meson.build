@@ -1,6 +1,7 @@
 convergence_sources = files(
   'ode/euler.cpp',
   'ode/solver.cpp',
+  'ode/experiments/order.cpp',
   'io/persistence.cpp',
   'ir/table.cpp'
 )

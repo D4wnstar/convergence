@@ -1,5 +1,6 @@
 #include "convergence/io/persistence.hpp"
 #include "convergence/ode/euler.hpp"
+#include "convergence/ode/experiments.hpp"
 #include "convergence/ode/problem.hpp"
 #include "convergence/ode/solver.hpp"
 #include <iostream>
@@ -23,4 +24,7 @@ int main() {
     const std::string path = "test.csv";
     io::save_csv(results.to_table(), path);
     std::cout << "Results saved to " << path << "\n";
+
+    const double euler_order = ode::observed_order_experiment(ode::euler);
+    std::cout << "Explicit Euler observer order: " << euler_order << "\n";
 }
