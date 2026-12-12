@@ -1,4 +1,5 @@
 #include "convergence/ode/euler.hpp"
+#include "convergence/ode/problem.hpp"
 #include "doctest.h"
 
 TEST_CASE("euler has a correct implementation") {

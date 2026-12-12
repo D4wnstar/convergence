@@ -19,7 +19,7 @@ Checks: >
     performance-*,
     -performance-enum-size,
     portability-*,
-    -portability-avoid-pragma-once
+    -portability-avoid-pragma-once,
     readability-*,
     -readability-magic-numbers,
     -readability-identifier-length,
@@ -27,6 +27,7 @@ Checks: >
     -readability-braces-around-statements,
     -readability-uppercase-literal-suffix,
     -readability-convert-member-functions-to-static,
+    -readability-math-missing-parentheses,
 
 HeaderFilterRegex: '(include|src|tests)/.*\.hpp$'
 

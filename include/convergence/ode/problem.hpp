@@ -1,6 +1,7 @@
 #pragma once
 
 namespace conv::ode {
+
 using Derivative = double(double t, double x);
 
 /**
@@ -16,16 +17,17 @@ class Problem {
   public:
     Problem(double t_0, double x_0, Derivative* f) : t_0{t_0}, x_0{x_0}, f{f} {}
 
-    [[nodiscard]] inline constexpr double get_t_0() const {
+    [[nodiscard]] constexpr double get_t_0() const {
         return this->t_0;
     }
 
-    [[nodiscard]] inline constexpr double get_x_0() const {
+    [[nodiscard]] constexpr double get_x_0() const {
         return this->x_0;
     }
 
-    [[nodiscard]] inline constexpr Derivative* get_f() const {
+    [[nodiscard]] constexpr Derivative* get_f() const {
         return this->f;
     }
 };
+
 } // namespace conv::ode

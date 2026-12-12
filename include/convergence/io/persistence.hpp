@@ -7,7 +7,7 @@
 namespace conv::io {
 
 void save_csv(
-    const ir::Table& data,
+    const ir::Table& table,
     const std::string& filepath,
     const CSVOptions& opt = CSVOptions{}
 );

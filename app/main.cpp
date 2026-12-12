@@ -3,6 +3,7 @@
 #include "convergence/ode/problem.hpp"
 #include "convergence/ode/solver.hpp"
 #include <iostream>
+#include <string>
 
 int main() {
     const auto dahlquist = [](double, double x) { return -2.0 * x; };
@@ -19,11 +20,7 @@ int main() {
 
     const auto results = solver.solve();
 
-    io::save_csv(results.to_table(), "test.csv");
-
-    std::cout << "x values:\n";
-    for (double x : results.points) {
-        std::cout << x << ", ";
-    }
-    std::cout << "\n";
+    const std::string path = "test.csv";
+    io::save_csv(results.to_table(), path);
+    std::cout << "Results saved to " << path << "\n";
 }

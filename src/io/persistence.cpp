@@ -1,7 +1,9 @@
 #include "convergence/io/persistence.hpp"
 #include "convergence/io/options.hpp"
 #include "convergence/ir/table.hpp"
+#include <cstddef>
 #include <fstream>
+#include <string>
 
 namespace conv::io {
 
@@ -9,15 +11,22 @@ void save_csv(const conv::ir::Table& table, const std::string& filepath, const C
     std::ofstream file{filepath};
 
     // Write column headers
-    for (auto& col : table.cols()) {
-        file << col.get_label() << opt.separator;
+    const auto& cols = table.cols();
+    for (std::size_t i = 0; i < cols.size(); i++) {
+        if (i > 0) {
+            file << opt.separator;
+        }
+        file << cols.at(i).get_label();
     }
     file << "\n";
 
     // Write column data
-    for (auto& row : table.rows()) {
-        for (auto& cell : row) {
-            file << cell.to_string() << opt.separator;
+    for (const auto& row : table.rows()) {
+        for (std::size_t i = 0; i < row.size(); i++) {
+            if (i > 0) {
+                file << opt.separator;
+            }
+            file << row.at(i).to_string();
         }
         file << "\n";
     }
