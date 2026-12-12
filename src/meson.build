@@ -1,27 +1,27 @@
 convergence_sources = files(
-  'ode/euler.cpp',
-  'ode/solver.cpp',
-  'ode/experiments/order.cpp',
-  'io/persistence.cpp',
-  'ir/table.cpp'
+    'io/persistence.cpp',
+    'ir/table.cpp',
+    'ode/euler.cpp',
+    'ode/experiments/order.cpp',
+    'ode/solver.cpp',
 )
 
 libconvergence = library(
-  'convergence',
-  convergence_sources,
-  include_directories: public_inc,
-  install: true,
+    'convergence',
+    convergence_sources,
+    include_directories: public_inc,
+    install: true,
 )
 
 convergence_dep = declare_dependency(
-  link_with: libconvergence,
-  include_directories: public_inc,
+    link_with: libconvergence,
+    include_directories: public_inc,
 )
 
 pkgconfig = import('pkgconfig')
 pkgconfig.generate(
-  libconvergence,
-  name: 'convergence',
-  description: 'An extensible C++ numerical solver harness',
-  version: meson.project_version(),
+    libconvergence,
+    name: 'convergence',
+    description: 'An extensible C++ numerical solver harness',
+    version: meson.project_version(),
 )
