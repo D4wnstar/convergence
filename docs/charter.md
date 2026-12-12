@@ -26,18 +26,3 @@ The project uses:
 - doctest for testing.
 
 Conan may be adopted in the future if binary dependencies (e.g., OpenBLAS) are adopted.
-
-## Architecture
-
-Convergence follows a layered architecture. From top to bottom:
-
-1. The CLI layer handles terminal-based user input.
-2. The experiment layer implements experiment tools.
-3. The method layers implements solvers.
-4. The numerics layer handles fundamental numerical types and operations.
-
-Dependencies flow down, in the sense that layers may only use objects from lower layers. They may use objects from any lower layer, not the next one in line. For instance, the user may want to use methods directly without going through an experiment harness.
-
-The CLI (and any other future frontend) is a separate subsystem. The other layers are provided as a library that can be used headlessly in other code, without involving any frontend.
-
-==TODO: Move this a dedicated docs/architecture.md==
