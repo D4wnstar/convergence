@@ -70,3 +70,4 @@ Testing/
 # Meson
 subprojects/*
 !subprojects/*.wrap
+!subprojects/packagefiles
