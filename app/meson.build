@@ -1,6 +1,10 @@
+pegtl_dep = dependency('pegtl', fallback: ['pegtl', 'pegtl_dep'])
+
+cli_sources = files('expressions/parser.cpp', 'main.cpp')
+
 executable(
     'convergence',
-    'main.cpp',
-    dependencies: convergence_dep,
+    cli_sources,
+    dependencies: [convergence_dep, pegtl_dep],
     install: true,
 )
