@@ -12,8 +12,9 @@ project(
 
 public_inc = include_directories('include')
 
-subdir('src')
-subdir('app')
+subdir('src') # libconvergence
+subdir('app/expr') # libexpr
+subdir('app') # convergence CLI
 
 if get_option('tests')
     subdir('tests')
