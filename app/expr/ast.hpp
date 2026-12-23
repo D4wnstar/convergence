@@ -1,0 +1,95 @@
+#pragma once
+
+#include <cstddef>
+#include <cstdint>
+#include <functional>
+#include <span>
+#include <string>
+#include <utility>
+#include <variant>
+#include <vector>
+
+namespace conv::expr {
+
+using Value = double;
+using Slot = std::size_t;
+using NodeIndex = std::size_t;
+using FunctionIndex = std::size_t;
+using NativeFn = std::function<Value(std::span<const Value>)>;
+
+enum class UnaryOperation { Pos, Neg };
+enum class BinaryOperation { Add, Sub, Mul, Div, Pow };
+
+struct Literal {
+    Value value;
+};
+
+struct Variable {
+    Slot slot;
+};
+
+struct Call {
+    FunctionIndex fn;
+    std::vector<NodeIndex> children;
+};
+
+struct Unary {
+    UnaryOperation op;
+    NodeIndex child;
+};
+
+struct Binary {
+    BinaryOperation op;
+    NodeIndex left;
+    NodeIndex right;
+};
+
+using Node = std::variant<Literal, Variable, Call, Unary, Binary>;
+
+struct NamedFunction {
+    std::string name;
+    std::uint32_t arity;
+    NativeFn call;
+};
+
+class AST {
+  private:
+    std::vector<Node> nodes;
+    std::vector<NamedFunction> functions;
+    NodeIndex root_;
+    Slot variable_count_;
+
+  public:
+    AST(std::vector<Node> nodes,
+        std::vector<NamedFunction> functions,
+        NodeIndex root,
+        Slot variable_count)
+        : nodes{std::move(nodes)}, functions{std::move(functions)}, root_{root},
+          variable_count_{variable_count} {}
+
+    [[nodiscard]] const Node& node_at(NodeIndex idx) const {
+        return this->nodes.at(idx);
+    }
+
+    [[nodiscard]] const NamedFunction& function_at(FunctionIndex idx) const {
+        return this->functions.at(idx);
+    }
+
+    [[nodiscard]] NodeIndex root() const {
+        return this->root_;
+    }
+
+    [[nodiscard]] Slot variable_count() const {
+        return this->variable_count_;
+    }
+
+    [[nodiscard]] Value eval(std::span<const Value> args) const;
+
+    template <typename... Args>
+    [[nodiscard]] Value eval(Args&&... args) const;
+
+    // template <std::size_t N>
+    // Function<N> as_function() const;
+};
+
+} // namespace conv::expr
