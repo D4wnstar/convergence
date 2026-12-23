@@ -5,7 +5,6 @@
 #include "utils.hpp"
 #include <algorithm>
 #include <cstddef>
-#include <iostream>
 #include <string>
 #include <tao/pegtl/ascii.hpp>
 #include <tao/pegtl/config.hpp>
@@ -17,18 +16,6 @@
 namespace conv::expr::grammar {
 
 /*
-Example inputs:
-2*x^2 + 3.2*(x + 2) - (4e-2*pi + sin(-x)^3)
-2*x - (1 + x)
-x^2 * (x+1)
-(x + 1)^2
-2^(x + 1)
--2 * x
--x * 2
--sin(x) * 2
-2 * -x
-x * -2
-
 Grammar:
 space        ::= ' ' / '\t' / '\n' ...
 plus         ::= space* '+' space*
@@ -73,6 +60,7 @@ Whitespace ignored everywhere except within number and identifier
 
 using namespace TAO_PEGTL_NAMESPACE;
 
+// NOLINTBEGIN(readability-identifier-naming): PEGTL convention is to use snake_case names
 template <typename T>
 struct token : pad<T, space, space> {};
 
@@ -118,12 +106,12 @@ struct root : must<token<expr>, eof> {};
 
 template <typename Rule>
 struct actions : nothing<Rule> {};
+// NOLINTEND(readability-identifier-naming)
 
 template <>
 struct actions<number> {
     template <typename ActionInput>
-    static void apply(const ActionInput& in, ParseState& state, const Context& ctx) {
-        std::cout << "Running action for rule 'number' with input: '" << in.string() << "'\n";
+    static void apply(const ActionInput& in, ParseState& state, const Context& /*ctx*/) {
         double num = std::stod(in.string());
         state.add_node(Literal{num});
     }
@@ -133,8 +121,6 @@ template <>
 struct actions<name> {
     template <typename ActionInput>
     static void apply(const ActionInput& in, ParseState& state, const Context& ctx) {
-        std::cout << "Running action for rule 'name' with input: '" << in.string() << "'\n";
-
         const std::string name{in.string()};
 
         // Check if it's a variable
@@ -158,8 +144,7 @@ struct actions<name> {
 template <>
 struct actions<call_head> {
     template <typename ActionInput>
-    static void apply(const ActionInput& in, ParseState& state, const Context& /*ctx*/) {
-        std::cout << "Running action for rule 'call_head' with input: '" << in.string() << "'\n";
+    static void apply0(ParseState& state, const Context& /*ctx*/) {
         state.arg_count.push(0);
     }
 };
@@ -167,8 +152,7 @@ struct actions<call_head> {
 template <>
 struct actions<fn_arg> {
     template <typename ActionInput>
-    static void apply(const ActionInput& in, ParseState& state, const Context& /*ctx*/) {
-        std::cout << "Running action for rule 'fn_arg' with input: '" << in.string() << "'\n";
+    static void apply0(ParseState& state, const Context& /*ctx*/) {
         state.arg_count.top() += 1;
     }
 };
@@ -179,9 +163,6 @@ struct actions<call> {
     static bool apply(const ActionInput& in, ParseState& state, const Context& ctx) {
         // Find function name by grabbing everything before the first "(" without whitespace
         const std::string fn_name = utils::trim(in.string().substr(0, in.string().find("(")));
-        std::cout << "Running action for rule 'call' with input: '" << in.string()
-                  << "' and function name '" << fn_name << "'\n";
-
         if (const auto* result = ctx.functions().find(fn_name)) {
             // Check that the number of args is right
             auto fn = *result;
@@ -214,8 +195,7 @@ struct actions<call> {
 template <>
 struct actions<pos_unary> {
     template <typename ActionInput>
-    static void apply(const ActionInput& in, ParseState& state, const Context& ctx) {
-        std::cout << "Running action for rule 'pos_unary' with input: '" << in.string() << "'\n";
+    static void apply0(ParseState& state, const Context& /*ctx*/) {
         state.push_unary(UnaryOperation::Pos);
     }
 };
@@ -223,8 +203,7 @@ struct actions<pos_unary> {
 template <>
 struct actions<neg_unary> {
     template <typename ActionInput>
-    static void apply(const ActionInput& in, ParseState& state, const Context& ctx) {
-        std::cout << "Running action for rule 'neg_unary' with input: '" << in.string() << "'\n";
+    static void apply0(ParseState& state, const Context& /*ctx*/) {
         state.push_unary(UnaryOperation::Neg);
     }
 };
@@ -232,8 +211,7 @@ struct actions<neg_unary> {
 template <>
 struct actions<add_tail> {
     template <typename ActionInput>
-    static void apply(const ActionInput& in, ParseState& state, const Context& ctx) {
-        std::cout << "Running action for rule 'add_tail' with input: '" << in.string() << "'\n";
+    static void apply0(ParseState& state, const Context& /*ctx*/) {
         state.push_binary(BinaryOperation::Add);
     }
 };
@@ -241,8 +219,7 @@ struct actions<add_tail> {
 template <>
 struct actions<sub_tail> {
     template <typename ActionInput>
-    static void apply(const ActionInput& in, ParseState& state, const Context& ctx) {
-        std::cout << "Running action for rule 'sub_tail' with input: '" << in.string() << "'\n";
+    static void apply0(ParseState& state, const Context& /*ctx*/) {
         state.push_binary(BinaryOperation::Sub);
     }
 };
@@ -250,8 +227,7 @@ struct actions<sub_tail> {
 template <>
 struct actions<mul_tail> {
     template <typename ActionInput>
-    static void apply(const ActionInput& in, ParseState& state, const Context& ctx) {
-        std::cout << "Running action for rule 'mul_tail' with input: '" << in.string() << "'\n";
+    static void apply0(ParseState& state, const Context& /*ctx*/) {
         state.push_binary(BinaryOperation::Mul);
     }
 };
@@ -259,8 +235,7 @@ struct actions<mul_tail> {
 template <>
 struct actions<div_tail> {
     template <typename ActionInput>
-    static void apply(const ActionInput& in, ParseState& state, const Context& ctx) {
-        std::cout << "Running action for rule 'div_tail' with input: '" << in.string() << "'\n";
+    static void apply0(ParseState& state, const Context& /*ctx*/) {
         state.push_binary(BinaryOperation::Div);
     }
 };
@@ -268,8 +243,7 @@ struct actions<div_tail> {
 template <>
 struct actions<power_tail> {
     template <typename ActionInput>
-    static void apply(const ActionInput& in, ParseState& state, const Context& ctx) {
-        std::cout << "Running action for rule 'power_tail' with input: '" << in.string() << "'\n";
+    static void apply0(ParseState& state, const Context& /*ctx*/) {
         state.push_binary(BinaryOperation::Pow);
     }
 };

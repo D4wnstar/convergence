@@ -1,12 +1,9 @@
 #include "parser.hpp"
 #include "ast.hpp"
 #include "grammar.hpp"
-#include <algorithm>
 #include <cmath>
 #include <expected>
-#include <iostream>
 #include <numbers>
-#include <ranges>
 #include <span>
 #include <stdexcept>
 #include <string>
@@ -17,7 +14,6 @@
 #include <tao/pegtl/text_view_input.hpp>
 #include <unordered_map>
 #include <utility>
-#include <variant>
 
 namespace conv::expr {
 
@@ -45,14 +41,14 @@ FunctionRegistry FunctionRegistry::standard() {
 
     auto add_unary = [&registry](std::string name, UnaryMathFunction fn) {
         auto result = registry.add(std::move(name), 1, [fn](std::span<const Value> args) {
-            return fn(args[0]);
+            return fn(args[0]); // NOLINT
         });
         if (!result) { throw std::logic_error{"Duplicate standard function"}; }
     };
 
     auto add_binary = [&registry](std::string name, BinaryMathFunction fn) {
         auto result = registry.add(std::move(name), 2, [fn](std::span<const Value> args) {
-            return fn(args[0], args[1]);
+            return fn(args[0], args[1]); // NOLINT
         });
         if (!result) { throw std::logic_error{"Duplicate standard function"}; }
     };
@@ -124,37 +120,6 @@ std::expected<AST, ParseError> parse(const std::string& expr, const Context& ctx
         const bool result = tao::pegtl::parse<grammar::root, grammar::actions>(input, state, ctx);
         if (!result) { return std::unexpected{ParseError{"Invalid expression"}}; }
     } catch (const ParseError& error) { return std::unexpected{ParseError{error.what()}}; }
-
-    std::cout << "Nodes:\n";
-
-    for (auto [idx, node] : std::views::enumerate(state.nodes)) {
-        if (auto* lit = std::get_if<Literal>(&node)) {
-            std::cout << "- (" << idx << ") Literal: " << lit->value << "\n";
-        } else if (auto* var = std::get_if<Variable>(&node)) {
-            std::cout << "- (" << idx << ") Variable: " << var->slot << "\n";
-        } else if (auto* call = std::get_if<Call>(&node)) {
-            std::cout << "- (" << idx << ") Call: " << call->fn << "; Children: [";
-            std::ranges::for_each(call->children, [](NodeIndex idx) { std::cout << idx << ", "; });
-            std::cout << "]\n";
-        } else if (auto* unary = std::get_if<Unary>(&node)) {
-            std::cout << "- (" << idx << ") Unary: ";
-            switch (unary->op) {
-            case UnaryOperation::Pos: std::cout << "Pos"; break;
-            case UnaryOperation::Neg: std::cout << "Neg"; break;
-            }
-            std::cout << "; Child: " << unary->child << "\n";
-        } else if (auto* binary = std::get_if<Binary>(&node)) {
-            std::cout << "- (" << idx << ") Binary: ";
-            switch (binary->op) {
-            case BinaryOperation::Add: std::cout << "Add"; break;
-            case BinaryOperation::Sub: std::cout << "Sub"; break;
-            case BinaryOperation::Mul: std::cout << "Mul"; break;
-            case BinaryOperation::Div: std::cout << "Div"; break;
-            case BinaryOperation::Pow: std::cout << "Pow"; break;
-            }
-            std::cout << "; Children: [" << binary->left << ", " << binary->right << "]\n";
-        }
-    }
 
     if (state.idxs.size() != 1) {
         return std::unexpected{ParseError{
