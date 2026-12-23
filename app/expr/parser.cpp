@@ -2,9 +2,13 @@
 #include "ast.hpp"
 #include "grammar.hpp"
 #include <algorithm>
+#include <cmath>
 #include <expected>
 #include <iostream>
+#include <numbers>
 #include <ranges>
+#include <span>
+#include <stdexcept>
 #include <string>
 #include <string_view>
 #include <tao/pegtl/config.hpp>
@@ -16,6 +20,79 @@
 #include <variant>
 
 namespace conv::expr {
+
+ConstantRegistry ConstantRegistry::standard() {
+    ConstantRegistry registry{};
+
+    auto add = [&registry](std::string name, Value value) {
+        if (!registry.add(std::move(name), value)) {
+            throw std::logic_error{"Duplicate standard constant"};
+        }
+    };
+
+    add("pi", std::numbers::pi);
+    add("e", std::numbers::e);
+    add("golden_ratio", std::numbers::phi);
+
+    return registry;
+}
+
+FunctionRegistry FunctionRegistry::standard() {
+    using UnaryMathFunction = Value(Value);
+    using BinaryMathFunction = Value(Value, Value);
+
+    FunctionRegistry registry{};
+
+    auto add_unary = [&registry](std::string name, UnaryMathFunction fn) {
+        auto result = registry.add(std::move(name), 1, [fn](std::span<const Value> args) {
+            return fn(args[0]);
+        });
+        if (!result) { throw std::logic_error{"Duplicate standard function"}; }
+    };
+
+    auto add_binary = [&registry](std::string name, BinaryMathFunction fn) {
+        auto result = registry.add(std::move(name), 2, [fn](std::span<const Value> args) {
+            return fn(args[0], args[1]);
+        });
+        if (!result) { throw std::logic_error{"Duplicate standard function"}; }
+    };
+
+    add_unary("sin", std::sin);
+    add_unary("cos", std::cos);
+    add_unary("tan", std::tan);
+    add_unary("arcsin", std::asin);
+    add_unary("arccos", std::acos);
+    add_unary("arctan", std::atan);
+    add_unary("sinh", std::sinh);
+    add_unary("cosh", std::cosh);
+    add_unary("tanh", std::tanh);
+    add_unary("arcsinh", std::asinh);
+    add_unary("arccosh", std::acosh);
+    add_unary("arctanh", std::atanh);
+
+    add_unary("exp", std::exp);
+    add_unary("ln", std::log);
+    add_unary("log2", std::log2);
+    add_unary("log10", std::log10);
+
+    add_unary("sqrt", std::sqrt);
+    add_unary("cbrt", std::cbrt);
+    add_unary("abs", std::fabs);
+    add_unary("floor", std::floor);
+    add_unary("ceil", std::ceil);
+    add_unary("round", std::round);
+    add_unary("trunc", std::trunc);
+
+    add_unary("erf", std::erf);
+    add_unary("erfc", std::erfc);
+    add_unary("tgamma", std::tgamma);
+    add_unary("lgamma", std::lgamma);
+
+    add_binary("min", std::fmin);
+    add_binary("max", std::fmax);
+
+    return registry;
+}
 
 Context::Context(VariableRegistry vars, ConstantRegistry consts, FunctionRegistry fns)
     : variables_{std::move(vars)}, constants_{std::move(consts)}, functions_{std::move(fns)} {

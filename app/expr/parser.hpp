@@ -77,6 +77,8 @@ class ConstantRegistry {
     std::unordered_map<std::string, Value> constants;
 
   public:
+    [[nodiscard]] static ConstantRegistry standard();
+
     std::expected<void, DuplicateNameError> add(std::string name, Value value) {
         if (this->constants.contains(name)) {
             return std::unexpected{DuplicateNameError{name, "constant"}};
@@ -101,6 +103,8 @@ class FunctionRegistry {
     std::unordered_map<std::string, NamedFunction> functions;
 
   public:
+    [[nodiscard]] static FunctionRegistry standard();
+
     std::expected<void, DuplicateNameError>
     add(std::string name, std::uint32_t arity, NativeFn fn) {
         if (this->functions.contains(name)) {
@@ -130,6 +134,14 @@ class Context {
 
   public:
     Context(VariableRegistry vars, ConstantRegistry consts, FunctionRegistry fns);
+
+    [[nodiscard]] static Context standard(std::vector<std::string> variables) {
+        return Context{
+            VariableRegistry{std::move(variables)},
+            ConstantRegistry::standard(),
+            FunctionRegistry::standard()
+        };
+    }
 
     [[nodiscard]] const VariableRegistry& variables() const {
         return this->variables_;
