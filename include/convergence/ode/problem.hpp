@@ -1,8 +1,10 @@
 #pragma once
 
+#include <functional>
+#include <utility>
 namespace conv::ode {
 
-using Derivative = double(double t, double x);
+using Derivative = std::function<double(double t, double x)>;
 
 /**
  * This class represents an ODE problem, which consists of a
@@ -12,10 +14,10 @@ class Problem {
   private:
     double t_0;
     double x_0;
-    Derivative* f;
+    Derivative f;
 
   public:
-    Problem(double t_0, double x_0, Derivative* f) : t_0{t_0}, x_0{x_0}, f{f} {}
+    Problem(double t_0, double x_0, Derivative f) : t_0{t_0}, x_0{x_0}, f{std::move(f)} {}
 
     [[nodiscard]] constexpr double get_t_0() const {
         return this->t_0;
@@ -25,7 +27,7 @@ class Problem {
         return this->x_0;
     }
 
-    [[nodiscard]] constexpr Derivative* get_f() const {
+    [[nodiscard]] constexpr const Derivative& get_f() const {
         return this->f;
     }
 };

@@ -3,7 +3,7 @@
 
 namespace conv::ode {
 
-double euler(double t_n, double x_n, double delta_t, Derivative* f) {
+double euler(double t_n, double x_n, double delta_t, const Derivative& f) {
     return x_n + delta_t * f(t_n, x_n);
 }
 

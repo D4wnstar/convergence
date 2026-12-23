@@ -14,7 +14,7 @@ namespace {
 double exponential_decay_error(double timestep) {
     using namespace conv::ode;
 
-    Derivative* dx = [](double /*t*/, double x) { return -x; };
+    Derivative dx = [](double /*t*/, double x) { return -x; };
     Problem problem{0.0, 1.0, dx};
     SolverOptions opt{timestep, 1.0};
     Solver solver{problem, opt, euler};
@@ -28,7 +28,7 @@ double exponential_decay_error(double timestep) {
 
 TEST_CASE("Euler has a correct implementation") {
     using namespace conv;
-    ode::Derivative* f = [](double t, double /*x*/) { return t; };
+    ode::Derivative f = [](double t, double /*x*/) { return t; };
     CHECK(ode::euler(1.0, 0.0, 1.0, f) == 1.0);
 }
 

@@ -2,11 +2,12 @@
 
 #include "convergence/ir/table.hpp"
 #include "convergence/ode/problem.hpp"
+#include <utility>
 #include <vector>
 
 namespace conv::ode {
 
-using Method = double(double t_n, double x_n, double delta_t, Derivative* f);
+using Method = double(double t_n, double x_n, double delta_t, const Derivative& f);
 
 struct SimulationResults {
     std::vector<double> times;
@@ -30,7 +31,7 @@ class Solver {
 
   public:
     Solver(Problem problem, SolverOptions options, Method* method)
-        : problem{problem}, options{options}, method{method} {}
+        : problem{std::move(problem)}, options{options}, method{method} {}
 
     [[nodiscard]] SimulationResults solve() const;
 };

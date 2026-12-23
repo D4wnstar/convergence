@@ -1,6 +1,8 @@
 #include "ast.hpp"
 #include <cmath>
 #include <span>
+#include <stdexcept>
+#include <string>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -8,6 +10,13 @@
 namespace conv::expr {
 
 Value AST::eval(std::span<const Value> args, NodeIndex idx) const {
+    if (args.size() != this->variable_count()) {
+        throw std::invalid_argument{
+            "This expression expects " + std::to_string(this->variable_count()) +
+            " arguments, but " + std::to_string(args.size()) + " were given"
+        };
+    }
+
     const Node& node = this->node_at(idx);
     if (const auto* lit = std::get_if<Literal>(&node)) { return lit->value; }
     if (const auto* var = std::get_if<Variable>(&node)) { return args[var->slot]; } // NOLINT

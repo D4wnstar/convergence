@@ -14,12 +14,12 @@
 int main() {
     using namespace conv;
 
-    const std::string expr = "2*x^2 + 3.2*(x + 2) - (4e-2*pi + sin(-x)^3)";
+    const std::string expr = "-2 * x";
     auto const_reg = expr::ConstantRegistry{};
     auto fn_reg = expr::FunctionRegistry{};
     const_reg.add("pi", std::numbers::pi);                                          // NOLINT
     fn_reg.add("sin", 1, [](std::span<const double> x) { return std::sin(x[0]); }); // NOLINT
-    const auto ctx = expr::Context{expr::VariableRegistry{{"x"}}, const_reg, fn_reg};
+    const auto ctx = expr::Context{expr::VariableRegistry{{"t", "x"}}, const_reg, fn_reg};
 
     auto result = expr::parse(expr, ctx);
     if (!result) { std::cout << "Failed to parse. Error: " << result.error().what() << "\n"; }
@@ -27,9 +27,9 @@ int main() {
     std::cout << "Using " << ast.variable_count() << " variables\n";
 
     const double x = 1.0;
-    std::cout << "Evaluting with x = " << x << " gives: " << ast.eval(x) << "\n";
+    std::cout << "Evaluting with x = " << x << " gives: " << ast.eval(0.0, x) << "\n";
 
-    const auto dahlquist = [](double, double x) { return -2.0 * x; };
+    const auto dahlquist = ast.as_function<2>();
     const double x_0 = 4.0;
     const double t_0 = 0.0;
     const double t_end = 5.0;
