@@ -1,6 +1,6 @@
 pegtl_dep = dependency('pegtl', fallback: ['pegtl', 'pegtl_dep'])
 
-expr_sources = files('parser.cpp')
+expr_sources = files('ast.cpp', 'parser.cpp')
 expr_include = include_directories('.')
 
 libexpr = library(

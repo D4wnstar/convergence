@@ -1,9 +1,12 @@
 #pragma once
 
+#include <array>
+#include <concepts>
 #include <cstddef>
 #include <cstdint>
 #include <functional>
 #include <span>
+#include <stdexcept>
 #include <string>
 #include <utility>
 #include <variant>
@@ -52,6 +55,24 @@ struct NamedFunction {
     NativeFn call;
 };
 
+namespace ast_details {
+
+template <std::size_t>
+using Arg = double;
+
+template <typename Sequence>
+struct FunctionType;
+
+template <std::size_t... I>
+struct FunctionType<std::index_sequence<I...>> {
+    using Type = std::function<double(Arg<I>...)>;
+};
+
+} // namespace ast_details
+
+template <std::size_t N>
+using Function = ast_details::FunctionType<std::make_index_sequence<N>>::Type;
+
 class AST {
   private:
     std::vector<Node> nodes;
@@ -83,13 +104,31 @@ class AST {
         return this->variable_count_;
     }
 
-    [[nodiscard]] Value eval(std::span<const Value> args) const;
+    [[nodiscard]] Value eval(std::span<const Value> args, NodeIndex idx) const;
+
+    [[nodiscard]] Value eval(std::span<const Value> args) const {
+        return this->eval(args, this->root());
+    };
 
     template <typename... Args>
-    [[nodiscard]] Value eval(Args&&... args) const;
+        requires(std::constructible_from<Value, Args> && ...)
+    [[nodiscard]] Value eval(Args&&... args) const {
+        std::array<Value, sizeof...(Args)> input = {std::forward<Args>(args)...};
+        return this->eval(input);
+    };
 
-    // template <std::size_t N>
-    // Function<N> as_function() const;
+    template <std::size_t N>
+    [[nodiscard]] Function<N> as_function() const& {
+        if (this->variable_count() != N) {
+            throw std::invalid_argument(
+                "This expression's number of variables (" + std::to_string(this->variable_count()) +
+                ") does not match the requested number of function arguments (" +
+                std::to_string(N) + ")"
+            );
+        }
+
+        return Function<N>{[this](auto... args) { return this->eval(args...); }};
+    };
 };
 
 } // namespace conv::expr
