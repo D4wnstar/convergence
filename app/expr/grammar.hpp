@@ -135,9 +135,7 @@ struct actions<name> {
             return;
         }
 
-        throw ParseError{
-            "Name '" + name + "' is not recognized.",
-        };
+        throw ParseError{"Variable or constant '" + name + "' is not known."};
     }
 };
 
@@ -160,7 +158,7 @@ struct actions<fn_arg> {
 template <>
 struct actions<call> {
     template <typename ActionInput>
-    static bool apply(const ActionInput& in, ParseState& state, const Context& ctx) {
+    static void apply(const ActionInput& in, ParseState& state, const Context& ctx) {
         // Find function name by grabbing everything before the first "(" without whitespace
         const std::string fn_name = utils::trim(in.string().substr(0, in.string().find("(")));
         if (const auto* result = ctx.functions().find(fn_name)) {
@@ -185,10 +183,9 @@ struct actions<call> {
             }
             std::ranges::reverse(children); // Children are popped in reverse order
             state.add_node(Call{.fn = fn_idx, .children = std::move(children)});
-            return true;
         }
 
-        return false; // Function not found, may be a value instead: roll back
+        throw ParseError{"Function '" + fn_name + "' is not known."};
     }
 };
 
