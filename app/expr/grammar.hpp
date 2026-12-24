@@ -76,7 +76,7 @@ struct comma : token<one<','>> {};
 struct decimal : seq<one<'.'>, plus<digit>> {};
 struct scientific : seq<one<'e', 'E'>, opt<one<'+', '-'>>, plus<digit>> {};
 struct number : seq<plus<digit>, opt<decimal>, opt<scientific>> {}; // Creates Literal
-struct indentifier : seq<alpha, star<sor<alpha, digit, one<'_'>>>> {};
+struct identifier : seq<alpha, star<sor<alpha, digit, one<'_'>>>> {};
 struct name : identifier {}; // Creates Literal or Variable
 struct group;
 struct expr;
