@@ -1,7 +1,10 @@
 #include "parser.hpp"
 #include "ast.hpp"
 #include "grammar.hpp"
+#include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <exception>
 #include <expected>
 #include <iostream>
 #include <numbers>
@@ -13,9 +16,11 @@
 #include <tao/pegtl/config.hpp>
 #include <tao/pegtl/parse.hpp>
 #include <tao/pegtl/parse_error.hpp>
+#include <tao/pegtl/parse_error_base.hpp>
 #include <tao/pegtl/text_view_input.hpp>
 #include <unordered_map>
 #include <utility>
+#include <variant>
 
 namespace conv::expr {
 
@@ -171,13 +176,23 @@ void dump_ast(const ParseState& state) {
 } // namespace
 
 std::expected<AST, ParseError> parse(const std::string& expr, const Context& ctx) {
-    auto input = tao::pegtl::text_view_input<>{expr};
+    using Input = tao::pegtl::text_view_input<>;
+    auto input = Input{expr};
     auto state = ParseState{};
 
     try {
         const bool result = tao::pegtl::parse<grammar::root, grammar::actions>(input, state, ctx);
         if (!result) { return std::unexpected{ParseError{"Invalid expression"}}; }
-    } catch (const ParseError& error) { return std::unexpected{ParseError{error.what()}}; }
+    } catch (const ParseError& error) {
+        return std::unexpected{ParseError{error.what()}};
+    } catch (const Input::parse_error_t& error) {
+        const auto& pos = error.position_object();
+        const auto pad = std::string(std::max(std::size_t{0}, pos.column - 1), ' ');
+        std::string msg = std::string{error.message()} + "\n" + expr + "\n" + pad + '^';
+        return std::unexpected{ParseError{msg}};
+    } catch (const tao::pegtl::parse_error_base& error) {
+        return std::unexpected{ParseError{error.what()}};
+    } catch (const std::exception& error) { return std::unexpected{ParseError{error.what()}}; }
 
     if (state.idxs.size() != 1) {
         return std::unexpected{ParseError{
