@@ -5,6 +5,7 @@
 #include "utils.hpp"
 #include <algorithm>
 #include <cstddef>
+#include <iostream>
 #include <string>
 #include <tao/pegtl/ascii.hpp>
 #include <tao/pegtl/config.hpp>
@@ -183,6 +184,7 @@ struct actions<call> {
             }
             std::ranges::reverse(children); // Children are popped in reverse order
             state.add_node(Call{.fn = fn_idx, .children = std::move(children)});
+            return;
         }
 
         throw ParseError{"Function '" + fn_name + "' is not known."};
