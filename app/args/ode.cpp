@@ -8,6 +8,7 @@ namespace conv::cli {
 void add_ode_subcommand(CLI::App& app, CLIArgs& cli_args) {
     auto* ode = app.add_subcommand("ode", "The ODE solver toolset");
     add_ode_solve_subcommand(ode, cli_args);
+    add_ode_observed_order_subcommand(ode, cli_args);
 }
 
 void add_ode_solve_subcommand(CLI::App* ode, CLIArgs& cli_args) {
@@ -23,7 +24,7 @@ void add_ode_solve_subcommand(CLI::App* ode, CLIArgs& cli_args) {
         ->expected(2);
     solve->add_option("--to,--t_end", args->t_end, "The final time");
     solve->add_option("--delta_t,--timestep", args->delta_t, "The timestep");
-    solve->add_option("-m,--method,--with", args->method_name);
+    solve->add_option("-m,--method,--with", args->method_name, "The timestepping method");
     solve->add_option(
         "-o,--output",
         args->out_path,
@@ -31,6 +32,15 @@ void add_ode_solve_subcommand(CLI::App* ode, CLIArgs& cli_args) {
     );
 
     solve->callback([args]() { commands::ode_solve(*args); });
+}
+
+void add_ode_observed_order_subcommand(CLI::App* ode, CLIArgs& cli_args) {
+    auto* args = &cli_args.ode.observed_order;
+    auto* obs = ode->add_subcommand("observed-order", "Empirically estimate the order of a method");
+
+    obs->add_option("method", args->method_name, "The timestepping method");
+
+    obs->callback([args]() { commands::ode_observed_order(*args); });
 }
 
 } // namespace conv::cli

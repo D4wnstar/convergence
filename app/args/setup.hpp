@@ -18,8 +18,13 @@ struct ODESolveArgs {
     std::string out_path;
 };
 
+struct ODEObservedOrderArgs {
+    std::string method_name = "euler";
+};
+
 struct ODEArgs {
     ODESolveArgs solve;
+    ODEObservedOrderArgs observed_order;
 };
 
 struct CLIArgs {
@@ -28,7 +33,8 @@ struct CLIArgs {
 
 void add_ode_subcommand(CLI::App& app, CLIArgs& cli_args);
 
-void add_ode_solve_subcommand(CLI::App* app_ode, CLIArgs& cli_args);
+void add_ode_solve_subcommand(CLI::App* ode, CLIArgs& cli_args);
+void add_ode_observed_order_subcommand(CLI::App* ode, CLIArgs& cli_args);
 
 inline void setup_cli(CLI::App& app, CLIArgs& args) {
     add_ode_subcommand(app, args);

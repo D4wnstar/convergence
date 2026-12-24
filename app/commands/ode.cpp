@@ -3,6 +3,7 @@
 #include "commands/commands.hpp"
 #include "convergence/io/persistence.hpp"
 #include "convergence/ode/euler.hpp"
+#include "convergence/ode/experiments.hpp"
 #include "convergence/ode/problem.hpp"
 #include "convergence/ode/solver.hpp"
 #include "parser.hpp"
@@ -16,7 +17,6 @@ void ode_solve(const ODESolveArgs& args) {
     using namespace conv;
 
     ode::Method* method = nullptr;
-
     if (args.method_name == "euler") {
         method = ode::euler;
     } else {
@@ -51,6 +51,18 @@ void ode_solve(const ODESolveArgs& args) {
 
     io::save_csv(results.to_table(), args.out_path);
     std::cout << "Results saved to " << args.out_path << "\n";
+}
+
+void ode_observed_order(const ODEObservedOrderArgs& args) {
+    conv::ode::Method* method = nullptr;
+    if (args.method_name == "euler") {
+        method = conv::ode::euler;
+    } else {
+        throw CLI::ParseError{"No method called '" + args.method_name + "'", 1};
+    }
+
+    const double euler_order = conv::ode::observed_order_experiment(method);
+    std::cout << "Observer order: " << euler_order << "\n";
 }
 
 } // namespace conv::cli::commands
