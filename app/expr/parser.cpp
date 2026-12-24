@@ -3,7 +3,9 @@
 #include "grammar.hpp"
 #include <cmath>
 #include <expected>
+#include <iostream>
 #include <numbers>
+#include <ranges>
 #include <span>
 #include <stdexcept>
 #include <string>
@@ -111,6 +113,62 @@ Context::Context(VariableRegistry vars, ConstantRegistry consts, FunctionRegistr
     add_names(this->constants_.names(), "constant");
     add_names(this->functions_.names(), "function");
 }
+
+namespace {
+
+// DEBUG: Dump tree
+// NOLINTNEXTLINE
+void dump_ast(const ParseState& state) {
+    auto stack_copy = state.idxs;
+    std::cout << "Remaining parse stack size: " << stack_copy.size() << "\n";
+    std::cout << "Stack (top-to-bottom):\n";
+    while (!stack_copy.empty()) {
+        std::cout << "- " + std::to_string(stack_copy.top()) << "\n";
+        stack_copy.pop();
+    }
+
+    std::cout << "Nodes:\n";
+    for (auto [idx, node] : std::views::enumerate(state.nodes)) {
+        std::cout << "- (" << idx << ") ";
+        std::string msg;
+        if (const auto* lit = std::get_if<Literal>(&node)) {
+            msg = "Literal " + std::to_string(lit->value);
+        }
+        if (const auto* var = std::get_if<Variable>(&node)) {
+            msg = "Variable " + std::to_string(var->slot);
+        } // NOLINT
+        if (const auto* call = std::get_if<Call>(&node)) {
+            msg = "Function " + std::to_string(call->fn) + " [";
+            for (auto c : call->children) {
+                msg += std::to_string(c) + ", ";
+            }
+            msg += ']';
+        }
+        if (const auto* unary = std::get_if<Unary>(&node)) {
+            msg = "Unary(";
+            switch (unary->op) {
+            case UnaryOperation::Pos: msg += "Pos"; break;
+            case UnaryOperation::Neg: msg += "Neg"; break;
+            }
+            msg += ") " + std::to_string(unary->child);
+        }
+        if (const auto* binary = std::get_if<Binary>(&node)) {
+            msg = "Binary(";
+            switch (binary->op) {
+            case BinaryOperation::Add: msg += "Add"; break;
+            case BinaryOperation::Sub: msg += "Sub"; break;
+            case BinaryOperation::Mul: msg += "Mul"; break;
+            case BinaryOperation::Div: msg += "Div"; break;
+            case BinaryOperation::Pow: msg += "Pow"; break;
+            }
+            msg +=
+                ") [" + std::to_string(binary->left) + ", " + std::to_string(binary->right) + "]";
+        }
+        std::cout << msg << "\n";
+    }
+}
+
+} // namespace
 
 std::expected<AST, ParseError> parse(const std::string& expr, const Context& ctx) {
     auto input = tao::pegtl::text_view_input<>{expr};

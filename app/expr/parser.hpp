@@ -193,6 +193,7 @@ struct ParseState {
             }
         }
 
+        this->pop();
         return this->add_node(Unary{.op = op, .child = child});
     }
 
