@@ -1,5 +1,6 @@
 #include "CLI/CLI.hpp"
 #include "args/setup.hpp"
+#include "commands/commands.hpp"
 #include <string>
 
 namespace conv::cli {
@@ -28,6 +29,8 @@ void add_ode_solve_subcommand(CLI::App* ode, CLIArgs& cli_args) {
         args->out_path,
         "The path to output the results to. The extension is used to auto-detect the file format"
     );
+
+    solve->callback([args]() { commands::ode_solve(*args); });
 }
 
 } // namespace conv::cli

@@ -1,6 +1,6 @@
 cli11_dep = dependency('cli11', fallback: ['cli11', 'cli11_dep'])
 
-cli_sources = files('args/ode.cpp', 'main.cpp')
+cli_sources = files('args/ode.cpp', 'commands/ode.cpp', 'main.cpp')
 cli_include = include_directories('.')
 
 executable(
