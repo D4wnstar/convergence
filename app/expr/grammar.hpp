@@ -136,7 +136,7 @@ struct actions<name> {
         }
 
         throw ParseError{
-            "Name '" + name + "' is neither a variable nor a constant.",
+            "Name '" + name + "' is not recognized.",
         };
     }
 };
