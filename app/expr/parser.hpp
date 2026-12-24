@@ -13,6 +13,7 @@
 #include <string>
 #include <unordered_map>
 #include <utility>
+#include <variant>
 #include <vector>
 
 namespace conv::expr {
@@ -177,7 +178,21 @@ struct ParseState {
     }
 
     NodeIndex push_unary(UnaryOperation op) {
-        NodeIndex child = this->pop();
+        NodeIndex child = this->idxs.top();
+
+        // A unary on a literal is just an identity or a sign change
+        // In this case, avoid adding an unnecessary node and simply return
+        // the index to the existing Literal with its sign updated
+        if (auto* lit = std::get_if<Literal>(&this->nodes.at(child))) {
+            switch (op) {
+            case UnaryOperation::Pos: return child;
+            case UnaryOperation::Neg: {
+                lit->value = -lit->value;
+                return child;
+            }
+            }
+        }
+
         return this->add_node(Unary{.op = op, .child = child});
     }
 
