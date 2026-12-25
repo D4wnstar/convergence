@@ -26,6 +26,21 @@ TEST_CASE("parser parses numbers") {
     CHECK(parse("1.2e-3").has_value());
 }
 
+TEST_CASE("parser accepts only valid identifiers") {
+    // Valid
+    CHECK(parse("x", {"x"}).has_value());
+    CHECK(parse("xyz", {"xyz"}).has_value());
+    CHECK(parse("pi").has_value());
+    CHECK(parse("sin(x)", {"x"}).has_value());
+    CHECK(parse("x0", {"x0"}).has_value());
+    CHECK(parse("x_0", {"x_0"}).has_value());
+    CHECK(parse("x_y", {"x_y"}).has_value());
+    // Invalid (can't start with digit or underscore)
+    CHECK(!parse("_", {"_"}).has_value());
+    CHECK(!parse("_x", {"_x"}).has_value());
+    CHECK(!parse("1x", {"1x"}).has_value());
+}
+
 TEST_CASE("parser parses unary operators") {
     CHECK(parse("+1").has_value());
     CHECK(parse("-1").has_value());
