@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu # Exit on fail and undefined vars
+cd $(git rev-parse --show-toplevel) # Move to project root
+exec ./scripts/lint.sh # Run linter checks
+exec ./scripts/check-format.sh # Run format checks
