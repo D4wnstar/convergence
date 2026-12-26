@@ -1,9 +1,19 @@
 #include "CLI/CLI.hpp"
 #include "args/setup.hpp"
-#include <string>
+#include <iostream>
+#include <optional>
 
 int main(int argc, char** argv) {
-    auto app = CLI::App{"A command line interface for the Convergence library."};
+    // CLI::App construction is fallible and may throw
+    auto maybe_app = std::optional<CLI::App>{};
+    try {
+        maybe_app.emplace("A command line interface for the Convergence library.");
+    } catch (const CLI::Error& error) {
+        std::cerr << "Failed to initialize CLI app. Error: " << error.what() << "\n";
+        return error.get_exit_code();
+    }
+    CLI::App& app = *maybe_app;
+
     argv = app.ensure_utf8(argv);
 
     auto args = conv::cli::CLIArgs{};
