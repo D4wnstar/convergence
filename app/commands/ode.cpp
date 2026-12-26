@@ -37,8 +37,8 @@ void ode_solve(const ODESolveArgs& args) {
 
     auto result = expr::parse(args.expr, ctx);
     if (!result) {
-        std::string msg = "Failed to parse expression '" + args.expr +
-                          "'. Reason: " + result.error().what() + "\n";
+        const std::string msg = "Failed to parse expression '" + args.expr +
+                                "'. Reason: " + result.error().what() + "\n";
         throw CLI::ParseError{msg, 1};
     }
     const auto ast = std::move(*result);

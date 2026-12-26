@@ -12,16 +12,16 @@ conv::ir::Table SimulationResults::to_table() const {
 }
 
 SimulationResults Solver::solve() const {
-    double t = this->problem.get_t_0();
-    double x = this->problem.get_x_0();
-    const auto f = this->problem.get_f();
+    double t = this->problem_.get_t_0();
+    double x = this->problem_.get_x_0();
+    const auto f = this->problem_.get_f();
 
     std::vector<double> ts{t};
     std::vector<double> xs{x};
 
-    while (t < this->options.t_end) {
-        x = this->method(t, x, this->options.timestep, f);
-        t += this->options.timestep;
+    while (t < this->options_.t_end) {
+        x = this->method_(t, x, this->options_.timestep, f);
+        t += this->options_.timestep;
         ts.push_back(t);
         xs.push_back(x);
     }

@@ -20,42 +20,40 @@ struct Cell {
 
 class Column {
   private:
-    std::string label;
-    ColumnStorage cells;
+    std::string label_;
+    ColumnStorage cells_;
 
   public:
     template <typename T>
     Column(std::string label, std::vector<T> values)
-        : label{std::move(label)}, cells{std::move(values)} {}
+        : label_{std::move(label)}, cells_{std::move(values)} {}
 
     [[nodiscard]] std::string get_label() const {
-        return this->label;
+        return this->label_;
     }
 
     [[nodiscard]] std::size_t nrows() const {
         return std::visit(
             [](const auto& vector) -> std::size_t { return vector.size(); },
-            this->cells
+            this->cells_
         );
     }
 
     [[nodiscard]] Cell at(std::size_t index) const {
         return std::visit(
             [index](const auto& vector) { return Cell{vector.at(index)}; },
-            this->cells
+            this->cells_
         );
     }
 };
 
 class Table {
   private:
-    std::vector<Column> columns;
+    std::vector<Column> columns_;
 
   public:
-    Table() : columns{std::vector<Column>{}} {}
-
     [[nodiscard]] std::size_t ncols() const {
-        return this->columns.size();
+        return this->columns_.size();
     }
 
     [[nodiscard]] std::size_t nrows() const {
@@ -65,21 +63,21 @@ class Table {
 
     template <typename T>
     void add_column(const std::string& label, const std::vector<T>& data) {
-        this->columns.emplace_back(label, data);
+        this->columns_.emplace_back(label, data);
     }
 
     [[nodiscard]] const Column& col(std::size_t index) const {
-        return this->columns.at(index);
+        return this->columns_.at(index);
     }
 
     [[nodiscard]] const std::vector<Column>& cols() const {
-        return this->columns;
+        return this->columns_;
     }
 
     [[nodiscard]] std::vector<Cell> row(std::size_t index) const {
         std::vector<Cell> row{};
-        row.reserve(this->columns.size());
-        for (const auto& col : this->columns) {
+        row.reserve(this->columns_.size());
+        for (const auto& col : this->columns_) {
             row.push_back(col.at(index));
         }
         return row;

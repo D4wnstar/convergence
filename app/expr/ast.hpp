@@ -75,8 +75,8 @@ using Function = ast_details::FunctionType<std::make_index_sequence<N>>::Type;
 
 class AST {
   private:
-    std::vector<Node> nodes;
-    std::vector<NamedFunction> functions;
+    std::vector<Node> nodes_;
+    std::vector<NamedFunction> functions_;
     NodeIndex root_;
     Slot variable_count_;
 
@@ -85,15 +85,15 @@ class AST {
         std::vector<NamedFunction> functions,
         NodeIndex root,
         Slot variable_count)
-        : nodes{std::move(nodes)}, functions{std::move(functions)}, root_{root},
+        : nodes_{std::move(nodes)}, functions_{std::move(functions)}, root_{root},
           variable_count_{variable_count} {}
 
     [[nodiscard]] const Node& node_at(NodeIndex idx) const {
-        return this->nodes.at(idx);
+        return this->nodes_.at(idx);
     }
 
     [[nodiscard]] const NamedFunction& function_at(FunctionIndex idx) const {
-        return this->functions.at(idx);
+        return this->functions_.at(idx);
     }
 
     [[nodiscard]] NodeIndex root() const {

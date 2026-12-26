@@ -25,13 +25,13 @@ struct SolverOptions {
 
 class Solver {
   private:
-    Problem problem;
-    SolverOptions options;
-    Method* method;
+    Problem problem_;
+    SolverOptions options_;
+    Method* method_;
 
   public:
     Solver(Problem problem, SolverOptions options, Method* method)
-        : problem{std::move(problem)}, options{options}, method{method} {}
+        : problem_{std::move(problem)}, options_{options}, method_{method} {}
 
     [[nodiscard]] SimulationResults solve() const;
 };

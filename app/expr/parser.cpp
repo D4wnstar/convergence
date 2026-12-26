@@ -13,9 +13,7 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
-#include <tao/pegtl/config.hpp>
 #include <tao/pegtl/parse.hpp>
-#include <tao/pegtl/parse_error.hpp>
 #include <tao/pegtl/parse_error_base.hpp>
 #include <tao/pegtl/text_view_input.hpp>
 #include <unordered_map>
@@ -27,7 +25,7 @@ namespace conv::expr {
 ConstantRegistry ConstantRegistry::standard() {
     ConstantRegistry registry{};
 
-    auto add = [&registry](std::string name, Value value) {
+    const auto add = [&registry](std::string name, Value value) {
         if (!registry.add(std::move(name), value)) {
             throw std::logic_error{"Duplicate standard constant"};
         }
@@ -46,15 +44,15 @@ FunctionRegistry FunctionRegistry::standard() {
 
     FunctionRegistry registry{};
 
-    auto add_unary = [&registry](std::string name, UnaryMathFunction fn) {
-        auto result = registry.add(std::move(name), 1, [fn](std::span<const Value> args) {
+    const auto add_unary = [&registry](std::string name, UnaryMathFunction fn) {
+        const auto result = registry.add(std::move(name), 1, [fn](std::span<const Value> args) {
             return fn(args[0]); // NOLINT
         });
         if (!result) { throw std::logic_error{"Duplicate standard function"}; }
     };
 
-    auto add_binary = [&registry](std::string name, BinaryMathFunction fn) {
-        auto result = registry.add(std::move(name), 2, [fn](std::span<const Value> args) {
+    const auto add_binary = [&registry](std::string name, BinaryMathFunction fn) {
+        const auto result = registry.add(std::move(name), 2, [fn](std::span<const Value> args) {
             return fn(args[0], args[1]); // NOLINT
         });
         if (!result) { throw std::logic_error{"Duplicate standard function"}; }
@@ -101,9 +99,9 @@ Context::Context(VariableRegistry vars, ConstantRegistry consts, FunctionRegistr
     : variables_{std::move(vars)}, constants_{std::move(consts)}, functions_{std::move(fns)} {
     std::unordered_map<std::string_view, std::string_view> seen{};
 
-    auto add_names = [&seen](const auto& names, std::string_view role) {
+    const auto add_names = [&seen](const auto& names, std::string_view role) {
         for (const auto& name : names) {
-            auto result = seen.emplace(name, role);
+            const auto result = seen.emplace(name, role);
             if (!result.second) {
                 throw DuplicateNameError{
                     name,
@@ -144,7 +142,7 @@ void dump_ast(const ParseState& state) {
         } // NOLINT
         if (const auto* call = std::get_if<Call>(&node)) {
             msg = "Function " + std::to_string(call->fn) + " [";
-            for (auto c : call->children) {
+            for (const auto c : call->children) {
                 msg += std::to_string(c) + ", ";
             }
             msg += ']';
@@ -188,7 +186,7 @@ std::expected<AST, ParseError> parse(const std::string& expr, const Context& ctx
     } catch (const Input::parse_error_t& error) {
         const auto& pos = error.position_object();
         const auto pad = std::string(std::max(std::size_t{0}, pos.column - 1), ' ');
-        std::string msg = std::string{error.message()} + "\n" + expr + "\n" + pad + '^';
+        const std::string msg = std::string{error.message()} + "\n" + expr + "\n" + pad + '^';
         return std::unexpected{ParseError{msg}};
     } catch (const tao::pegtl::parse_error_base& error) {
         return std::unexpected{ParseError{error.what()}};

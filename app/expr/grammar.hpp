@@ -5,7 +5,6 @@
 #include "utils.hpp"
 #include <algorithm>
 #include <cstddef>
-#include <iostream>
 #include <string>
 #include <tao/pegtl/ascii.hpp>
 #include <tao/pegtl/config.hpp>
@@ -113,7 +112,7 @@ template <>
 struct actions<number> {
     template <typename ActionInput>
     static void apply(const ActionInput& in, ParseState& state, const Context& /*ctx*/) {
-        double num = std::stod(in.string());
+        const double num = std::stod(in.string());
         state.add_node(Literal{num});
     }
 };
@@ -161,14 +160,14 @@ struct actions<call> {
     template <typename ActionInput>
     static void apply(const ActionInput& in, ParseState& state, const Context& ctx) {
         // Find function name by grabbing everything before the first "(" without whitespace
-        const std::string fn_name = utils::trim(in.string().substr(0, in.string().find("(")));
+        const std::string fn_name = utils::trim(in.string().substr(0, in.string().find('(')));
         if (const auto* result = ctx.functions().find(fn_name)) {
             // Check that the number of args is right
-            auto fn = *result;
-            auto arg_count = state.arg_count.top();
+            const auto fn = *result;
+            const auto arg_count = state.arg_count.top();
             if (arg_count != fn.arity) {
-                auto argc = std::to_string(arg_count);
-                auto arity = std::to_string(fn.arity);
+                const auto argc = std::to_string(arg_count);
+                const auto arity = std::to_string(fn.arity);
                 throw ParseError{
                     "Function '" + fn_name + "' received " + argc + " arguments; expected " + arity,
                 };
@@ -176,7 +175,7 @@ struct actions<call> {
             state.arg_count.pop();
 
             // Add Call node and children
-            auto fn_idx = state.add_function(*result);
+            const auto fn_idx = state.add_function(*result);
             auto children = std::vector<NodeIndex>{};
             for (std::size_t i = 0; i < fn.arity; i++) {
                 children.push_back(state.idxs.top());

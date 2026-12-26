@@ -33,16 +33,17 @@ struct DuplicateNameError : public std::runtime_error {
 };
 
 struct ParseError : public std::runtime_error {
-    ParseError(const std::string& message) : std::runtime_error{message} {}
+    explicit ParseError(const std::string& message) : std::runtime_error{message} {}
 };
 
 class VariableRegistry {
   private:
-    std::unordered_map<std::string, Slot> variables;
+    std::unordered_map<std::string, Slot> variables_;
 
   public:
-    VariableRegistry() : variables{{}} {}
-    VariableRegistry(std::vector<std::string> variables) : variables({}) {
+    VariableRegistry() = default;
+
+    explicit VariableRegistry(std::vector<std::string> variables) {
         for (auto&& name : variables) {
             auto result = this->add(std::move(name));
             if (!result) { throw std::move(result).error(); }
@@ -50,80 +51,80 @@ class VariableRegistry {
     }
 
     std::expected<Slot, DuplicateNameError> add(std::string name) {
-        if (this->variables.contains(name)) {
+        if (this->variables_.contains(name)) {
             return std::unexpected{DuplicateNameError{name, "variable"}};
         }
-        Slot slot = this->variables.size();
-        this->variables.emplace(std::move(name), slot);
+        const Slot slot = this->variables_.size();
+        this->variables_.emplace(std::move(name), slot);
         return slot;
-    };
+    }
 
     [[nodiscard]] std::optional<Slot> find_slot_for(const std::string& name) const {
-        auto maybe = this->variables.find(name);
-        if (maybe == this->variables.end()) { return std::nullopt; }
+        const auto maybe = this->variables_.find(name);
+        if (maybe == this->variables_.end()) { return std::nullopt; }
         return maybe->second;
     }
 
     [[nodiscard]] Slot size() const {
-        return this->variables.size();
+        return this->variables_.size();
     }
 
     [[nodiscard]] auto names() const {
-        return std::ranges::views::keys(this->variables);
+        return std::ranges::views::keys(this->variables_);
     }
 };
 
 class ConstantRegistry {
   private:
-    std::unordered_map<std::string, Value> constants;
+    std::unordered_map<std::string, Value> constants_;
 
   public:
     [[nodiscard]] static ConstantRegistry standard();
 
     std::expected<void, DuplicateNameError> add(std::string name, Value value) {
-        if (this->constants.contains(name)) {
+        if (this->constants_.contains(name)) {
             return std::unexpected{DuplicateNameError{name, "constant"}};
         }
-        this->constants.emplace(std::move(name), value);
+        this->constants_.emplace(std::move(name), value);
         return std::expected<void, DuplicateNameError>{};
     }
 
     [[nodiscard]] std::optional<Value> find(const std::string& name) const {
-        auto maybe = this->constants.find(name);
-        if (maybe == this->constants.end()) { return std::nullopt; }
+        const auto maybe = this->constants_.find(name);
+        if (maybe == this->constants_.end()) { return std::nullopt; }
         return maybe->second;
     }
 
     [[nodiscard]] auto names() const {
-        return std::ranges::views::keys(this->constants);
+        return std::ranges::views::keys(this->constants_);
     }
 };
 
 class FunctionRegistry {
   private:
-    std::unordered_map<std::string, NamedFunction> functions;
+    std::unordered_map<std::string, NamedFunction> functions_;
 
   public:
     [[nodiscard]] static FunctionRegistry standard();
 
     std::expected<void, DuplicateNameError>
     add(std::string name, std::uint32_t arity, NativeFn fn) {
-        if (this->functions.contains(name)) {
+        if (this->functions_.contains(name)) {
             return std::unexpected{DuplicateNameError{name, "function"}};
         }
         auto f = NamedFunction{.name = name, .arity = arity, .call = std::move(fn)};
-        this->functions.emplace(std::move(name), std::move(f));
+        this->functions_.emplace(std::move(name), std::move(f));
         return std::expected<void, DuplicateNameError>{};
     }
 
     [[nodiscard]] const NamedFunction* find(const std::string& name) const {
-        auto maybe = this->functions.find(name);
-        if (maybe == this->functions.end()) { return nullptr; }
+        const auto maybe = this->functions_.find(name);
+        if (maybe == this->functions_.end()) { return nullptr; }
         return &maybe->second;
     }
 
     [[nodiscard]] auto names() const {
-        return std::ranges::views::keys(this->functions);
+        return std::ranges::views::keys(this->functions_);
     }
 };
 
@@ -165,20 +166,20 @@ struct ParseState {
 
     NodeIndex add_node(Node node) {
         this->nodes.push_back(std::move(node));
-        NodeIndex idx = this->nodes.size() - 1;
+        const NodeIndex idx = this->nodes.size() - 1;
         this->idxs.push(idx);
         return idx;
     }
 
     NodeIndex pop() {
         if (this->idxs.empty()) { throw ParseError{"Tried to pop empty node stack"}; }
-        NodeIndex idx = this->idxs.top();
+        const NodeIndex idx = this->idxs.top();
         this->idxs.pop();
         return idx;
     }
 
     NodeIndex push_unary(UnaryOperation op) {
-        NodeIndex child = this->idxs.top();
+        const NodeIndex child = this->idxs.top();
 
         // A unary on a literal is just an identity or a sign change
         // In this case, avoid adding an unnecessary node and simply return
@@ -198,14 +199,14 @@ struct ParseState {
     }
 
     NodeIndex push_binary(BinaryOperation op) {
-        NodeIndex right = this->pop();
-        NodeIndex left = this->pop();
+        const NodeIndex right = this->pop();
+        const NodeIndex left = this->pop();
         return this->add_node(Binary{.op = op, .left = left, .right = right});
     }
 
     FunctionIndex add_function(NamedFunction fn) {
         // If the function already exists, reuse index
-        if (auto it = std::ranges::find(this->functions, fn.name, &NamedFunction::name);
+        if (const auto it = std::ranges::find(this->functions, fn.name, &NamedFunction::name);
             it != this->functions.end()) {
             return std::distance(this->functions.begin(), it);
         }

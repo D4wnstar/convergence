@@ -31,7 +31,7 @@ void add_ode_solve_subcommand(CLI::App* ode, CLIArgs& cli_args) {
         "The path to output the results to. The extension is used to auto-detect the file format"
     );
 
-    solve->callback([args]() { commands::ode_solve(*args); });
+    solve->callback([args] { commands::ode_solve(*args); });
 }
 
 void add_ode_observed_order_subcommand(CLI::App* ode, CLIArgs& cli_args) {
@@ -40,7 +40,7 @@ void add_ode_observed_order_subcommand(CLI::App* ode, CLIArgs& cli_args) {
 
     obs->add_option("method", args->method_name, "The timestepping method");
 
-    obs->callback([args]() { commands::ode_observed_order(*args); });
+    obs->callback([args] { commands::ode_observed_order(*args); });
 }
 
 } // namespace conv::cli
