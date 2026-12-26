@@ -18,7 +18,7 @@ class Problem {
     Derivative f_;
 
   public:
-    Problem(double t_0, double x_0, Derivative f) : t0_{t_0}, x0_{x_0}, f_{std::move(f)} {}
+    Problem(double t0, double x0, Derivative f) : t0_{t0}, x0_{x0}, f_{std::move(f)} {}
 
     [[nodiscard]] constexpr double t0() const {
         return this->t0_;
