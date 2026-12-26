@@ -1,7 +1,10 @@
 ---
 # Note that the globs include alpha checks
 # If you're getting false positives due to alpha checks, just disable them
-# They are not already disabled solely for brevity
+# They are not already disabled because they may still be useful
+# Note if you're on VSCode: the clangd extension does not run clang-analyzer-*
+# checks, so you may want to run run-clang-tidy every once in a while by hand
+# and/or set up the precommit hook in .githooks
 Checks: >
     -*,
     bugprone-*,
@@ -30,7 +33,10 @@ Checks: >
     -readability-convert-member-functions-to-static,
     -readability-math-missing-parentheses,
 
-HeaderFilterRegex: '(include|src|tests)/.*\.hpp$'
+HeaderFilterRegex: "(include|src|app|tests)/"
+ExcludeHeaderFilterRegex: "subprojects/"
+
+WarningsAsErrors: "bugprone-*,clang-analyzer-*,portability-*"
 
 FormatStyle: file
 
@@ -53,6 +59,7 @@ CheckOptions:
     readability-identifier-naming.VariableCase: lower_case
     readability-identifier-naming.ParameterCase: lower_case
     readability-identifier-naming.MemberCase: lower_case
+    readability-identifier-naming.PrivateMemberSuffix: "_"
 
     readability-identifier-naming.ConstantCase: lower_case
     readability-identifier-naming.StaticConstantCase: UPPER_CASE

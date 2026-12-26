@@ -1,1 +1,7 @@
-Diagnostics: { UnusedIncludes: Strict, MissingIncludes: Strict }
+Diagnostics:
+  UnusedIncludes: Strict
+  MissingIncludes: Strict
+  ClangTidy:
+    FastCheckFilter: None
+  Includes:
+    AnalyzeAngledIncludes: true
