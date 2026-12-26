@@ -1,5 +1,6 @@
 #include "convergence/ir/table.hpp"
 #include <cstdint>
+#include <format>
 #include <stdexcept>
 #include <string>
 #include <variant>
@@ -11,10 +12,7 @@ namespace conv::ir {
     if (const auto* num = std::get_if<std::int64_t>(&this->value)) { return std::to_string(*num); }
 
     // Double
-    if (const auto* num = std::get_if<double>(&this->value)) {
-        // TODO: Preserve full precision
-        return std::to_string(*num);
-    }
+    if (const auto* num = std::get_if<double>(&this->value)) { return std::format("{}", *num); }
 
     // String
     if (const auto* str = std::get_if<std::string>(&this->value)) { return *str; }
