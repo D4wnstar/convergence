@@ -14,7 +14,7 @@ void save_csv(const conv::ir::Table& table, const std::string& filepath, const C
     const auto& cols = table.cols();
     for (std::size_t i = 0; i < cols.size(); i++) {
         if (i > 0) { file << opt.separator; }
-        file << cols.at(i).get_label();
+        file << cols.at(i).label();
     }
     file << "\n";
 

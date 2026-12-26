@@ -2,6 +2,7 @@
 
 #include <functional>
 #include <utility>
+
 namespace conv::ode {
 
 using Derivative = std::function<double(double t, double x)>;
@@ -19,15 +20,15 @@ class Problem {
   public:
     Problem(double t_0, double x_0, Derivative f) : t0_{t_0}, x0_{x_0}, f_{std::move(f)} {}
 
-    [[nodiscard]] constexpr double get_t_0() const {
+    [[nodiscard]] constexpr double t0() const {
         return this->t0_;
     }
 
-    [[nodiscard]] constexpr double get_x_0() const {
+    [[nodiscard]] constexpr double x0() const {
         return this->x0_;
     }
 
-    [[nodiscard]] constexpr const Derivative& get_f() const {
+    [[nodiscard]] constexpr const Derivative& f() const {
         return this->f_;
     }
 };

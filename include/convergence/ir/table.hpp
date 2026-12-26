@@ -28,7 +28,7 @@ class Column {
     Column(std::string label, std::vector<T> values)
         : label_{std::move(label)}, cells_{std::move(values)} {}
 
-    [[nodiscard]] std::string get_label() const {
+    [[nodiscard]] std::string label() const {
         return this->label_;
     }
 

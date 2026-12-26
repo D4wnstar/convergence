@@ -12,9 +12,9 @@ conv::ir::Table SimulationResults::to_table() const {
 }
 
 SimulationResults Solver::solve() const {
-    double t = this->problem_.get_t_0();
-    double x = this->problem_.get_x_0();
-    const auto f = this->problem_.get_f();
+    double t = this->problem_.t0();
+    double x = this->problem_.x0();
+    const auto f = this->problem_.f();
 
     std::vector<double> ts{t};
     std::vector<double> xs{x};
