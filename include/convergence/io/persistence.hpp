@@ -12,6 +12,4 @@ void save_csv(
     const CSVOptions& opt = CSVOptions{}
 );
 
-ir::Table load_csv(const std::string& filepath, CSVOptions opt = CSVOptions{});
-
 } // namespace conv::io
