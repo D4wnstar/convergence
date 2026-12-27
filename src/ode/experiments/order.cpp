@@ -2,7 +2,7 @@
 #include "convergence/ode/problem.hpp"
 #include "convergence/ode/solver.hpp"
 #include <cmath>
-#include <cstddef>
+#include <ranges>
 
 namespace conv::ode {
 
@@ -22,18 +22,18 @@ double observed_order_experiment(Method* method, const ObservedOrderExperimentOp
     const auto coarse_results = coarse_solver.solve();
     const auto fine_results = fine_solver.solve();
 
-    // Estimate the global error using MSE
-    const auto mse = [&opt](const SimulationResults& res, double dt) {
+    // Estimate the global error using RMSE
+    const auto rmse = [&opt](const SimulationResults& res, double dt) {
         double sum_sq_diffs = 0.0;
-        for (std::size_t i = 0; i < res.points.size(); i++) {
-            const double diff = res.points.at(i) - std::exp(-res.times.at(i));
+        for (auto [t, x] : std::views::zip(res.times, res.points)) {
+            const double diff = x - opt.solution(t);
             sum_sq_diffs += diff * diff;
         }
         return std::sqrt(dt / opt.t_end * sum_sq_diffs);
     };
 
-    const double coarse_error = mse(coarse_results, coarse_timestep);
-    const double fine_error = mse(fine_results, fine_timestep);
+    const double coarse_error = rmse(coarse_results, coarse_timestep);
+    const double fine_error = rmse(fine_results, fine_timestep);
 
     // Estimate order
     return std::log2(coarse_error / fine_error);
