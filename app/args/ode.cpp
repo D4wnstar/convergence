@@ -15,7 +15,7 @@ void add_ode_solve_subcommand(CLI::App* ode, CLIArgs& cli_args) {
     auto* args = &cli_args.ode.solve;
     auto* solve = ode->add_subcommand("solve", "Solve an ODE numerically");
 
-    solve->add_option("expression", args->expr);
+    solve->add_option("equation,-e,--equation", args->expr)->required();
     solve->add_option("-v,--variables", args->variables, "The list of variable names")->expected(2);
     auto* t_0_opt = solve->add_option("--t_0,--t_start", args->t_start, "The initial time");
     auto* x_0_opt = solve->add_option("--x_0,--x_start", args->x_start, "The initial position");
