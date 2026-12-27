@@ -25,11 +25,14 @@ void add_ode_solve_subcommand(CLI::App* ode, CLIArgs& cli_args) {
     solve->add_option("--to,--t_end", args->t_end, "The final time");
     solve->add_option("--delta_t,--timestep", args->delta_t, "The timestep");
     solve->add_option("-m,--method,--with", args->method_name, "The timestepping method");
-    solve->add_option(
-        "-o,--output",
-        args->out_path,
-        "The path to output the results to. The extension is used to auto-detect the file format"
-    );
+    solve
+        ->add_option(
+            "-o,--output",
+            args->out_path,
+            "The path to output the results to. The extension is used to auto-detect the file "
+            "format. Use '-' for stdout"
+        )
+        ->required();
 
     solve->callback([args] { commands::ode_solve(*args); });
 }
