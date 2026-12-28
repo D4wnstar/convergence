@@ -51,10 +51,22 @@ void ode_solve(const ODESolveArgs& args) {
 
     if (args.out_path == "-") {
         // Print to stdout
-        io::write_csv(results->to_table(), std::cout);
+        const auto result = io::write_csv(results->to_table(), std::cout);
+        if (!result) {
+            throw cli::CommandError{"Writing results failed. Reason: " + result.error().message};
+        }
     } else {
         // Save to disk
-        io::save_csv(results->to_table(), args.out_path);
+        const auto result = io::save_csv(results->to_table(), args.out_path);
+        if (!result) {
+            throw cli::CommandError{std::format(
+                "Saving results to {} failed. Reason: {} (Error {}: {})",
+                result.error().filepath.string(),
+                result.error().message,
+                result.error().code.value(),
+                result.error().code.message()
+            )};
+        }
         std::cout << "Results saved to " << args.out_path << "\n";
     }
 }
