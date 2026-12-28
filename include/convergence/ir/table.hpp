@@ -2,18 +2,50 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <expected>
+#include <format>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <variant>
 #include <vector>
 
 namespace conv::ir {
 
+struct SizeError {
+    std::string message;
+};
+
+struct TypeError {
+    std::string message;
+};
+
 using ColumnStorage =
     std::variant<std::vector<std::int64_t>, std::vector<double>, std::vector<std::string>>;
 
+using CellValue = std::variant<std::int64_t, double, std::string>;
+
+namespace internal {
+
+// Helper functions to turn a type into a string
+// Inteded for error messages
+
+constexpr std::string_view type_name(std::int64_t /*unused*/) {
+    return "int64";
+}
+
+constexpr std::string_view type_name(double /*unused*/) {
+    return "double";
+}
+
+constexpr std::string_view type_name(const std::string& /*unused*/) {
+    return "string";
+}
+
+} // namespace internal
+
 struct Cell {
-    std::variant<std::int64_t, double, std::string> value;
+    CellValue value;
 
     [[nodiscard]] std::string to_string() const;
 };
@@ -39,12 +71,18 @@ class Column {
         );
     }
 
+    [[nodiscard]] const ColumnStorage& cells() const {
+        return this->cells_;
+    }
+
     [[nodiscard]] Cell at(std::size_t index) const {
         return std::visit(
             [index](const auto& vector) { return Cell{vector.at(index)}; },
             this->cells_
         );
     }
+
+    std::expected<void, TypeError> push_back(CellValue value);
 };
 
 class Table {
@@ -62,9 +100,22 @@ class Table {
     }
 
     template <typename T>
-    void add_column(const std::string& label, const std::vector<T>& data) {
-        this->columns_.emplace_back(label, data);
+    std::expected<void, SizeError> add_column(std::string label, std::vector<T> data) {
+        // Validate size
+        if (this->ncols() > 0 && data.size() != this->nrows()) {
+            const auto message = std::format(
+                "Mismatched column size, table has {}, but got {}",
+                this->nrows(),
+                data.size()
+            );
+            return std::unexpected{SizeError{message}};
+        }
+
+        this->columns_.emplace_back(std::move(label), std::move(data));
+        return {};
     }
+
+    std::expected<void, std::variant<SizeError, TypeError>> add_row(std::vector<CellValue> data);
 
     [[nodiscard]] const Column& col(std::size_t index) const {
         return this->columns_.at(index);

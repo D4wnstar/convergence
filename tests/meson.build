@@ -7,9 +7,11 @@ deps = [convergence_dep, doctest_impl_dep]
 
 euler_test = executable('test-euler', 'ode/euler.cpp', dependencies: deps)
 ode_experiments_test = executable('test-ode-experiments', 'ode/experiments.cpp', dependencies: deps)
+table_test = executable('test-table', 'ir/table.cpp', dependencies: deps)
 
 test('test Euler', euler_test, suite: 'ode')
 test('test ODE experiments', ode_experiments_test, suite: 'ode')
+test('test Table', table_test, suite: 'ir')
 
 # CLI and libexpr tests
 cli_deps = [convergence_dep, doctest_impl_dep, libexpr_dep, cli11_dep]

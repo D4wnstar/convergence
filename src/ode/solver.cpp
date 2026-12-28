@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <expected>
 #include <format>
+#include <stdexcept>
 #include <utility>
 #include <vector>
 
@@ -11,8 +12,13 @@ namespace conv::ode {
 
 conv::ir::Table SimulationResults::to_table() const {
     conv::ir::Table table{};
-    table.add_column("times", this->times);
-    table.add_column("points", this->points);
+    const auto result_t = table.add_column("times", this->times);
+    const auto result_x = table.add_column("points", this->points);
+
+    // These should never occur, but may as well have a check
+    if (!result_t) { throw std::logic_error{result_t.error().message}; };
+    if (!result_x) { throw std::logic_error{result_x.error().message}; };
+
     return table;
 }
 
