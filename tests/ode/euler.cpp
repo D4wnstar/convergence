@@ -16,7 +16,7 @@ double exponential_decay_error(double timestep) {
 
     const Derivative dx = [](double /*t*/, double x) { return -x; };
     const Problem problem{0.0, 1.0, dx};
-    const SolverOptions opt{timestep, 1.0};
+    const SolverOptions opt{.timestep = timestep, .t_end = 1.0};
     const Solver solver{problem, opt, euler};
 
     const auto results = solver.solve();

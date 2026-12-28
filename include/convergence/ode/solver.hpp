@@ -26,10 +26,8 @@ struct SimulationResults {
 };
 
 struct SolverOptions {
-    double timestep;
-    double t_end;
-
-    SolverOptions(double timestep, double t_end) : timestep{timestep}, t_end{t_end} {}
+    double timestep{0.1};
+    double t_end{1.0};
 };
 
 class Solver {

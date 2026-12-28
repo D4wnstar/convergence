@@ -43,7 +43,7 @@ void ode_solve(const ODESolveArgs& args) {
     const double x_start = args.from.empty() ? args.x_start : args.from.at(1);
 
     const ode::Problem problem{t_start, x_start, ast->as_function<2>()};
-    const ode::SolverOptions options{args.delta_t, args.t_end};
+    const ode::SolverOptions options{.timestep = args.delta_t, .t_end = args.t_end};
     const ode::Solver solver{problem, options, method};
 
     const auto results = solver.solve();
@@ -61,8 +61,9 @@ void ode_solve(const ODESolveArgs& args) {
 
 void ode_observed_order(const ODEObservedOrderArgs& args) {
     const auto method = string_to_method(args.method_name);
-    const double order = conv::ode::observed_order_experiment(method);
-    std::cout << "Observed order: " << order << "\n";
+    const auto order = conv::ode::observed_order_experiment(method);
+    if (!order) { throw cli::CommandError{"Solver failed. Reason: " + order.error().message}; }
+    std::cout << "Observed order: " << *order << "\n";
 }
 
 } // namespace conv::cli::commands
