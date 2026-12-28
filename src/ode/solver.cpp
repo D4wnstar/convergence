@@ -1,6 +1,7 @@
 #include "convergence/ode/solver.hpp"
 #include "convergence/ir/table.hpp"
 #include <cmath>
+#include <cstdint>
 #include <expected>
 #include <format>
 #include <utility>
@@ -80,25 +81,20 @@ std::expected<SimulationResults, SolverError> Solver::solve() const {
     // Integrate
     std::vector<double> ts{t};
     std::vector<double> xs{x};
+    const std::uint64_t steps = std::ceil((t_end - t) / dt);
 
-    if (dt > 0) {
-        // Forward integration
-        while (t < t_end) {
-            x = this->method_(t, x, dt, *f);
-            t += dt;
-            ts.push_back(t);
-            xs.push_back(x);
-        }
-    } else {
-        // Backwards integration
-        return std::unexpected{SolverError{
-            .code = SolverError::Code::InvalidTimestep,
-            .message = std::format(
-                "Timestep {} is negative, backwards integration is currently unsupported",
-                dt
-            ),
-        }};
+    // Integrate all but the last step
+    for (std::uint64_t i = 0; i < steps - 1; i++) {
+        x = this->method_(t, x, dt, *f);
+        t += dt;
+        ts.push_back(t);
+        xs.push_back(x);
     }
+
+    // Final step may be shorter
+    const double last_dt = t_end - t;
+    ts.push_back(t + last_dt);
+    xs.push_back(this->method_(t, x, last_dt, *f));
 
     return {{.times = std::move(ts), .points = std::move(xs)}};
 }
