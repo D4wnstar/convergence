@@ -2,12 +2,21 @@
 
 #include "convergence/ir/table.hpp"
 #include "convergence/ode/problem.hpp"
+#include <expected>
+#include <string>
 #include <utility>
 #include <vector>
 
 namespace conv::ode {
 
 using Method = double(double t_n, double x_n, double delta_t, const Derivative& f);
+
+struct SolverError {
+    enum class Code { InvalidTimestep, InvalidTEnd };
+
+    Code code;
+    std::string message;
+};
 
 struct SimulationResults {
     std::vector<double> times;
@@ -33,7 +42,7 @@ class Solver {
     Solver(Problem problem, SolverOptions options, Method* method)
         : problem_{std::move(problem)}, options_{options}, method_{method} {}
 
-    [[nodiscard]] SimulationResults solve() const;
+    [[nodiscard]] std::expected<SimulationResults, SolverError> solve() const;
 };
 
 } // namespace conv::ode

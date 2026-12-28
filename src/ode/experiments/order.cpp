@@ -19,8 +19,8 @@ double observed_order_experiment(Method* method, const ObservedOrderExperimentOp
     const Solver coarse_solver{opt.problem, coarse_opt, method};
     const Solver fine_solver{opt.problem, fine_opt, method};
 
-    const auto coarse_results = coarse_solver.solve();
-    const auto fine_results = fine_solver.solve();
+    const auto coarse_results = *coarse_solver.solve(); // TODO: Handle errors
+    const auto fine_results = *fine_solver.solve();     // TODO: Handle errors
 
     // Estimate the global error using RMSE
     const auto rmse = [&opt](const SimulationResults& res, double dt) {

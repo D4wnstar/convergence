@@ -20,15 +20,15 @@ class Problem {
   public:
     Problem(double t0, double x0, Derivative f) : t0_{t0}, x0_{x0}, f_{std::move(f)} {}
 
-    [[nodiscard]] constexpr double t0() const {
+    [[nodiscard]] double t0() const {
         return this->t0_;
     }
 
-    [[nodiscard]] constexpr double x0() const {
+    [[nodiscard]] double x0() const {
         return this->x0_;
     }
 
-    [[nodiscard]] constexpr const Derivative& f() const {
+    [[nodiscard]] const Derivative& f() const {
         return this->f_;
     }
 };

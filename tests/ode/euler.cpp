@@ -21,7 +21,7 @@ double exponential_decay_error(double timestep) {
 
     const auto results = solver.solve();
 
-    return std::abs(results.points.back() - std::exp(-1.0));
+    return std::abs(results->points.back() - std::exp(-1.0));
 }
 
 } // namespace

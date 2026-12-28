@@ -1,5 +1,6 @@
 #include "CLI/CLI.hpp"
 #include "args/setup.hpp"
+#include "commands/errors.hpp"
 #include <iostream>
 #include <optional>
 
@@ -21,5 +22,10 @@ int main(int argc, char** argv) {
 
     try {
         app.parse(argc, argv);
-    } catch (const CLI::ParseError& e) { return app.exit(e); }
+    } catch (const CLI::ParseError& e) {
+        return app.exit(e);
+    } catch (const conv::cli::CommandError& e) {
+        std::cerr << e.what() << "\n";
+        return 1;
+    }
 }
