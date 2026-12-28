@@ -13,19 +13,20 @@ using Derivative = std::function<double(double t, double x)>;
  */
 class Problem {
   private:
-    double t0_;
-    double x0_;
+    double t_start_;
+    double x_start_;
     Derivative f_;
 
   public:
-    Problem(double t0, double x0, Derivative f) : t0_{t0}, x0_{x0}, f_{std::move(f)} {}
+    Problem(double t_start, double x_start, Derivative f)
+        : t_start_{t_start}, x_start_{x_start}, f_{std::move(f)} {}
 
-    [[nodiscard]] double t0() const {
-        return this->t0_;
+    [[nodiscard]] double t_start() const {
+        return this->t_start_;
     }
 
-    [[nodiscard]] double x0() const {
-        return this->x0_;
+    [[nodiscard]] double x_start() const {
+        return this->x_start_;
     }
 
     [[nodiscard]] const Derivative& f() const {

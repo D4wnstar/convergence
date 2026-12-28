@@ -17,12 +17,12 @@ void add_ode_solve_subcommand(CLI::App* ode, CLIArgs& cli_args) {
 
     solve->add_option("equation,-e,--equation", args->expr)->required();
     solve->add_option("-v,--variables", args->variables, "The list of variable names")->expected(2);
-    auto* t_0_opt = solve->add_option("--t_0,--t_start", args->t_start, "The initial time");
-    auto* x_0_opt = solve->add_option("--x_0,--x_start", args->x_start, "The initial position");
+    auto* t_start_opt = solve->add_option("--t_start", args->t_start, "The initial time");
+    auto* x_start_opt = solve->add_option("--x_start", args->x_start, "The initial position");
+    solve->add_option("--t_end,--to", args->t_end, "The final time");
     solve->add_option("--from", args->from, "Shorthand for both --t_start and --x_start")
-        ->excludes(t_0_opt, x_0_opt)
+        ->excludes(t_start_opt, x_start_opt)
         ->expected(2);
-    solve->add_option("--to,--t_end", args->t_end, "The final time");
     solve->add_option("--delta_t,--timestep", args->delta_t, "The timestep");
     solve->add_option("-m,--method,--with", args->method_name, "The timestepping method");
     solve

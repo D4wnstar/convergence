@@ -12,7 +12,7 @@ namespace conv::ode {
 using Method = double(double t_n, double x_n, double delta_t, const Derivative& f);
 
 struct SolverError {
-    enum class Code { InvalidTimestep, InvalidTEnd };
+    enum class Code { InvalidTimestep, InvalidTStart, InvalidTEnd, InvalidXStart };
 
     Code code;
     std::string message;

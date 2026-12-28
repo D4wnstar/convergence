@@ -32,7 +32,7 @@ observed_order_experiment(Method* method, const ObservedOrderExperimentOptions& 
             const double diff = x - opt.solution(t);
             sum_sq_diffs += diff * diff;
         }
-        const double timespan = std::abs(opt.solver_opt.t_end - opt.problem.t0());
+        const double timespan = std::abs(opt.solver_opt.t_end - opt.problem.t_start());
         return std::sqrt(dt / timespan * sum_sq_diffs);
     };
 
