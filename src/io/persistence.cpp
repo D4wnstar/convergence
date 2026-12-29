@@ -16,7 +16,7 @@ std::expected<void, WriteError>
 write_csv(const conv::ir::Table& table, std::ostream& stream, const CSVOptions& opt) {
     // Write header row
     for (const auto [i, col] : std::views::enumerate(table.cols())) {
-        if (i > 0) { stream << opt.separator; }
+        if (i > 0) { stream << opt.separator(); }
         stream << col.label();
 
         if (stream.fail()) {
@@ -28,7 +28,7 @@ write_csv(const conv::ir::Table& table, std::ostream& stream, const CSVOptions& 
     // Write data rows
     for (const auto row : table.rows()) {
         for (const auto [i, cell] : std::views::enumerate(row)) {
-            if (i > 0) { stream << opt.separator; }
+            if (i > 0) { stream << opt.separator(); }
             stream << cell.to_string();
 
             if (stream.fail()) {
