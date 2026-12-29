@@ -1,13 +1,15 @@
 #include "convergence/io/persistence.hpp"
 #include "convergence/io/options.hpp"
 #include "convergence/ir/table.hpp"
+#include "utils.hpp"
 #include <algorithm>
 #include <array>
 #include <cerrno>
 #include <expected>
 #include <filesystem>
+#include <format>
 #include <fstream>
-#include <ios>
+#include <iostream>
 #include <ostream>
 #include <ranges>
 #include <string>
@@ -75,25 +77,45 @@ std::expected<void, IOError> save_csv(
     const std::filesystem::path& filepath,
     const CSVOptions& opt
 ) {
-    if (std::filesystem::is_directory(filepath)) {
+    // Write to a different temp file in the same folder first for atomic writes
+    auto tmp_path =
+        filepath.parent_path() / (filepath.filename().string() + ".tmp-" + utils::unique_string());
+
+    // If the temp file exist (exceedingly unlikely, but still), use a different name
+    int attempt = 1;
+    constexpr int max_attempts = 10;
+    for (; attempt <= max_attempts; attempt++) {
+        if (std::filesystem::exists(tmp_path)) {
+            tmp_path = filepath.parent_path() /
+                       (filepath.filename().string() + ".tmp-" + utils::unique_string());
+        } else {
+            break;
+        }
+    }
+    if (attempt == max_attempts) {
         return std::unexpected{IOError{
-            .message = "Filepath is already a directory",
+            .message = std::format(
+                "Couldn't find a unique name for a temporary file after {} attempts",
+                attempt
+            ),
             .filepath = filepath,
-            .code = std::make_error_code(std::errc::is_a_directory),
+            .code = std::make_error_code(std::errc::file_exists),
         }};
     }
 
+    // Open the temp file. Could still fail because of a data race
     errno = 0;
-    std::ofstream file{filepath, std::ios::out | std::ios::binary};
-    if (!file.is_open()) {
+    auto tmp_file = std::ofstream{tmp_path};
+    if (!tmp_file.is_open()) {
         return std::unexpected{IOError{
-            .message = "Failed to open file",
+            .message = "Failed to open temporary file",
             .filepath = filepath,
             .code = {errno, std::generic_category()},
         }};
     }
 
-    const auto result = write_csv(table, file, opt);
+    // Once the temp file is open, write the CSV table to it
+    const auto result = write_csv(table, tmp_file, opt);
     if (!result) {
         return std::unexpected{IOError{
             .message = result.error().message,
@@ -102,13 +124,25 @@ std::expected<void, IOError> save_csv(
         }};
     }
 
+    // Close the temp file
     errno = 0;
-    file.close();
-    if (file.fail()) {
+    tmp_file.close();
+    if (tmp_file.fail()) {
         return std::unexpected{IOError{
-            .message = "Failed to close file",
+            .message = "Failed to close temporary file",
             .filepath = filepath,
             .code = {errno, std::generic_category()},
+        }};
+    }
+
+    // Rename the temp file into a real file
+    std::error_code code{};
+    std::filesystem::rename(tmp_path, filepath, code);
+    if (code.value() != 0) {
+        return std::unexpected{IOError{
+            .message = "Failed to rename temporary file into desired file",
+            .filepath = filepath,
+            .code = code,
         }};
     }
 
