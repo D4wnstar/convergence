@@ -1,6 +1,8 @@
 #include "convergence/io/persistence.hpp"
 #include "convergence/io/options.hpp"
 #include "convergence/ir/table.hpp"
+#include <algorithm>
+#include <array>
 #include <cerrno>
 #include <expected>
 #include <filesystem>
@@ -8,16 +10,43 @@
 #include <ios>
 #include <ostream>
 #include <ranges>
+#include <string>
+#include <string_view>
 #include <system_error>
+#include <utility>
 
 namespace conv::io {
+
+namespace {
+
+std::string escape_csv_string(std::string_view str, char separator) {
+    const bool needs_escaping =
+        str.contains(separator) || str.contains('\n') || str.contains('\r') || str.contains('"');
+
+    if (!needs_escaping) { return std::string{str}; }
+
+    std::string new_str{};
+    // Reserve bytes for old str + 2 wrapping quotes + any doubled quote
+    new_str.reserve(str.size() + 2 + std::ranges::count(str, '"'));
+
+    new_str.push_back('"'); // Quote at the start
+    for (const auto c : str) {
+        new_str.push_back(c);
+        if (c == '"') { new_str.push_back(c); } // Double all quotes
+    }
+    new_str.push_back('"'); // Quote at the end
+
+    return new_str;
+}
+
+} // namespace
 
 std::expected<void, WriteError>
 write_csv(const conv::ir::Table& table, std::ostream& stream, const CSVOptions& opt) {
     // Write header row
     for (const auto [i, col] : std::views::enumerate(table.cols())) {
         if (i > 0) { stream << opt.separator(); }
-        stream << col.label();
+        stream << escape_csv_string(col.label(), opt.separator());
 
         if (stream.fail()) {
             return std::unexpected{WriteError{.message = "Failed to write to stream"}};
@@ -29,7 +58,7 @@ write_csv(const conv::ir::Table& table, std::ostream& stream, const CSVOptions& 
     for (const auto row : table.rows()) {
         for (const auto [i, cell] : std::views::enumerate(row)) {
             if (i > 0) { stream << opt.separator(); }
-            stream << cell.to_string();
+            stream << escape_csv_string(cell.to_string(), opt.separator());
 
             if (stream.fail()) {
                 return std::unexpected{WriteError{.message = "Failed to write to stream"}};

@@ -23,6 +23,9 @@ class CSVOptions {
         if (this->separator_ == '\n' || this->separator_ == '\r') {
             return std::unexpected{"Separator cannot be a newline"};
         }
+        if (this->separator_ == '"' || this->separator_ == '\'') {
+            return std::unexpected{"Separator cannot be a quote"};
+        }
         CSVOptions copy = *this;
         copy.separator_ = c;
         return copy;
