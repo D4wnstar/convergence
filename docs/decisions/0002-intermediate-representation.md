@@ -10,7 +10,7 @@ Date of last edit: 27/12/2026
 
 ## Context
 
-Saving data to disk is a fairly obvious part of the project, since the computed results must be persisted somewhere after the program ends. While serializing numbers and strings isn't inherently hard, doing so in a way that supports the myriad of file formats out there without turning the codebase into tangled mess of spaghetti is. Convergence shouldn't favor certain file formats over others and instead should try to be as widely-supportive as possible. This means supporting outputs like CSV, JSON, SQLite, old Fortran-style plain text tables and so on.
+Saving data to disk is a fairly obvious part of the project, since the computed results must be persisted somewhere after the program ends. While serializing numbers and strings isn't inherently hard, doing so in a way that supports the myriad of file formats out there without turning the codebase into a tangled mess of spaghetti. Convergence shouldn't favor certain file formats over others and instead should try to be as widely-supportive as possible. This means supporting outputs like CSV, JSON, SQLite, old Fortran-style plain text tables and so on.
 
 Specifically, all of these formats should be accessible by all algorithms; there's no particular reason why an ODE solver should be able to write to CSV, but an interpolation method shouldn't. Without taking appropriate precautions, this can easily create a combinatorial explosion of class and function dependencies, code duplication and excessive coupling.
 
