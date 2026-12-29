@@ -2,6 +2,7 @@
 #include <cstdint>
 #include <expected>
 #include <format>
+#include <functional>
 #include <ranges>
 #include <stdexcept>
 #include <string>
@@ -11,20 +12,26 @@
 
 namespace conv::ir {
 
-[[nodiscard]] std::string Cell::to_string() const {
+[[nodiscard]] std::string CellView::to_string() const {
     // Int64
-    if (const auto* num = std::get_if<std::int64_t>(&this->value)) { return std::to_string(*num); }
+    if (const auto* num = std::get_if<std::reference_wrapper<const std::int64_t>>(&this->value)) {
+        return std::to_string(num->get());
+    }
 
     // Double
-    if (const auto* num = std::get_if<double>(&this->value)) { return std::format("{}", *num); }
+    if (const auto* num = std::get_if<std::reference_wrapper<const double>>(&this->value)) {
+        return std::format("{}", num->get());
+    }
 
     // String
-    if (const auto* str = std::get_if<std::string>(&this->value)) { return *str; }
+    if (const auto* str = std::get_if<std::reference_wrapper<const std::string>>(&this->value)) {
+        return str->get();
+    }
 
     throw std::invalid_argument("Cell value is not of a valid type");
 }
 
-std::expected<void, TypeError> Column::push_back(CellValue value) {
+std::expected<void, TypeError> Column::push_back(Cell value) {
     return std::visit(
         [this](auto& cells, const auto& value) -> std::expected<void, TypeError> {
             using Vec = std::remove_cvref_t<decltype(cells)>;
@@ -50,8 +57,7 @@ std::expected<void, TypeError> Column::push_back(CellValue value) {
     );
 }
 
-std::expected<void, std::variant<SizeError, TypeError>>
-Table::add_row(std::vector<CellValue> data) {
+std::expected<void, std::variant<SizeError, TypeError>> Table::add_row(std::vector<Cell> data) {
     // Validate size
     if (data.size() != this->ncols()) {
         const auto message = std::format(

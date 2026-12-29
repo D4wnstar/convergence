@@ -2,23 +2,22 @@
 #include "convergence/io/options.hpp"
 #include "convergence/ir/table.hpp"
 #include <cerrno>
-#include <cstddef>
 #include <expected>
 #include <filesystem>
 #include <fstream>
 #include <ios>
 #include <ostream>
+#include <ranges>
 #include <system_error>
 
 namespace conv::io {
 
 std::expected<void, WriteError>
 write_csv(const conv::ir::Table& table, std::ostream& stream, const CSVOptions& opt) {
-    // Write column headers
-    const auto& cols = table.cols();
-    for (std::size_t i = 0; i < cols.size(); i++) {
+    // Write header row
+    for (const auto [i, col] : std::views::enumerate(table.cols())) {
         if (i > 0) { stream << opt.separator; }
-        stream << cols.at(i).label();
+        stream << col.label();
 
         if (stream.fail()) {
             return std::unexpected{WriteError{.message = "Failed to write to stream"}};
@@ -26,11 +25,11 @@ write_csv(const conv::ir::Table& table, std::ostream& stream, const CSVOptions& 
     }
     stream << "\n";
 
-    // Write column data
-    for (const auto& row : table.rows()) {
-        for (std::size_t i = 0; i < row.size(); i++) {
+    // Write data rows
+    for (const auto row : table.rows()) {
+        for (const auto [i, cell] : std::views::enumerate(row)) {
             if (i > 0) { stream << opt.separator; }
-            stream << row.at(i).to_string();
+            stream << cell.to_string();
 
             if (stream.fail()) {
                 return std::unexpected{WriteError{.message = "Failed to write to stream"}};
