@@ -2,9 +2,7 @@
 #include <cstdint>
 #include <expected>
 #include <format>
-#include <functional>
 #include <ranges>
-#include <stdexcept>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -13,22 +11,21 @@
 namespace conv::ir {
 
 [[nodiscard]] std::string CellView::to_string() const {
-    // Int64
-    if (const auto* num = std::get_if<std::reference_wrapper<const std::int64_t>>(&this->value)) {
-        return std::to_string(num->get());
-    }
+    return std::visit(
+        [](const auto& ref) {
+            const auto& value = ref.get();
+            using T = std::remove_cvref_t<decltype(value)>;
 
-    // Double
-    if (const auto* num = std::get_if<std::reference_wrapper<const double>>(&this->value)) {
-        return std::format("{}", num->get());
-    }
-
-    // String
-    if (const auto* str = std::get_if<std::reference_wrapper<const std::string>>(&this->value)) {
-        return str->get();
-    }
-
-    throw std::invalid_argument("Cell value is not of a valid type");
+            if constexpr (std::is_same_v<T, std::int64_t>) {
+                return std::to_string(value);
+            } else if constexpr (std::is_same_v<T, double>) {
+                return std::format("{}", value);
+            } else if constexpr (std::is_same_v<T, std::string>) {
+                return value;
+            }
+        },
+        this->value
+    );
 }
 
 std::expected<void, TypeError> Column::push_back(Cell value) {
@@ -43,7 +40,7 @@ std::expected<void, TypeError> Column::push_back(Cell value) {
                 return {};
             } else {
                 const auto msg = std::format(
-                    "Failed to add new value {} to column {}, expected {}, got {}",
+                    "Failed to add new value {} to column {}, expected '{}', got '{}'",
                     value,
                     this->label(),
                     internal::type_name(std::type_identity_t<Inner>{}),
@@ -79,7 +76,7 @@ std::expected<void, std::variant<SizeError, TypeError>> Table::add_row(std::vect
                 if constexpr (std::is_same_v<Inner, New>) { return {}; }
 
                 const auto msg = std::format(
-                    "Failed to add new value {} to column {}, expected {}, got {}",
+                    "Failed to add new value {} to column {}, expected '{}', got '{}'",
                     value,
                     col.label(),
                     internal::type_name(std::type_identity_t<Inner>{}),
