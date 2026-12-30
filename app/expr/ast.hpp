@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <expected>
 #include <functional>
+#include <memory>
 #include <source_location>
 #include <span>
 #include <string>
@@ -164,6 +165,32 @@ class AST {
     template <std::size_t N>
     [[nodiscard]] Function<N> as_function() const& {
         const auto result = this->try_as_function<N>();
+        if (!result) {
+            conv::internal::panic(result.error().message, std::source_location::current());
+        }
+        return *result;
+    };
+
+    template <std::size_t N>
+    [[nodiscard]] std::expected<Function<N>, ArgCountError> try_into_function() && {
+        if (N != this->variable_count()) {
+            return std::unexpected{ArgCountError{
+                "This expression's number of variables (" + std::to_string(this->variable_count()) +
+                    ") does not match the requested number of function arguments (" +
+                    std::to_string(N) + ")",
+            }};
+        }
+
+        return Function<N>{
+            [ast = std::make_shared<const AST>(std::move(*this))](auto... args) {
+                return ast->eval(args...);
+            },
+        };
+    }
+
+    template <std::size_t N>
+    [[nodiscard]] Function<N> into_function() && {
+        const auto result = std::move(*this).try_into_function<N>();
         if (!result) {
             conv::internal::panic(result.error().message, std::source_location::current());
         }

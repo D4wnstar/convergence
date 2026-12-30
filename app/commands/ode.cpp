@@ -11,6 +11,7 @@
 #include <format>
 #include <iostream>
 #include <string>
+#include <utility>
 
 namespace conv::cli::commands {
 
@@ -31,7 +32,7 @@ void ode_solve(const ODESolveArgs& args) {
         throw CLI::ParseError{std::format("Invalid variables. Reason: {}", ctx.error().message), 1};
     }
 
-    const auto ast = expr::parse(args.expr, *ctx);
+    auto ast = expr::parse(args.expr, *ctx);
     if (!ast) {
         const auto msg = std::format(
             "Failed to parse expression '{}'. Reason: {}",
@@ -40,12 +41,13 @@ void ode_solve(const ODESolveArgs& args) {
         );
         throw CLI::ParseError{msg, 1};
     }
+    const auto f = std::move(*ast).into_function<2>();
 
     const auto method = string_to_method(args.method_name);
     const double t_start = args.from.empty() ? args.t_start : args.from.at(0);
     const double x_start = args.from.empty() ? args.x_start : args.from.at(1);
 
-    const ode::Problem problem{t_start, x_start, ast->as_function<2>()};
+    const ode::Problem problem{t_start, x_start, f};
     const ode::SolverOptions options{.timestep = args.delta_t, .t_end = args.t_end};
     const ode::Solver solver{problem, options, method};
 
