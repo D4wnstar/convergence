@@ -9,7 +9,8 @@ using namespace conv;
 namespace {
 
 auto parse(const std::string& expr, const std::vector<std::string>& vars = {}) {
-    return expr::parse(expr, expr::Context::standard(vars));
+    const auto ctx = expr::Context::standard(vars);
+    return expr::parse(expr, *ctx);
 }
 
 } // namespace

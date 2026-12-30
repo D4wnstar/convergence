@@ -1,10 +1,11 @@
 #include "convergence/ode/solver.hpp"
+#include "convergence/internal/errors.hpp"
 #include "convergence/ir/table.hpp"
 #include <cmath>
 #include <cstdint>
 #include <expected>
 #include <format>
-#include <stdexcept>
+#include <source_location>
 #include <utility>
 #include <vector>
 
@@ -15,9 +16,12 @@ conv::ir::Table SimulationResults::to_table() const {
     const auto result_t = table.add_column("times", this->times);
     const auto result_x = table.add_column("points", this->points);
 
-    // These should never occur, but may as well have a check
-    if (!result_t) { throw std::logic_error{result_t.error().message}; };
-    if (!result_x) { throw std::logic_error{result_x.error().message}; };
+    if (!result_t) {
+        conv::internal::panic(result_t.error().message, std::source_location::current());
+    }
+    if (!result_x) {
+        conv::internal::panic(result_x.error().message, std::source_location::current());
+    }
 
     return table;
 }

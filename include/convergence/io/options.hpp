@@ -1,7 +1,8 @@
 #pragma once
 
+#include "convergence/internal/errors.hpp"
 #include <expected>
-#include <stdexcept>
+#include <source_location>
 #include <string>
 
 namespace conv::io {
@@ -20,12 +21,8 @@ class CSVOptions {
     }
 
     std::expected<CSVOptions, std::string> try_with_separator(char c) {
-        if (this->separator_ == '\n' || this->separator_ == '\r') {
-            return std::unexpected{"Separator cannot be a newline"};
-        }
-        if (this->separator_ == '"' || this->separator_ == '\'') {
-            return std::unexpected{"Separator cannot be a quote"};
-        }
+        if (c == '\n' || c == '\r') { return std::unexpected{"Separator cannot be a newline"}; }
+        if (c == '"' || c == '\'') { return std::unexpected{"Separator cannot be a quote"}; }
         CSVOptions copy = *this;
         copy.separator_ = c;
         return copy;
@@ -33,7 +30,7 @@ class CSVOptions {
 
     CSVOptions with_separator(char c) {
         const auto result = this->try_with_separator(c);
-        if (!result) { throw std::invalid_argument{result.error()}; }
+        if (!result) { conv::internal::panic(result.error(), std::source_location::current()); }
         return result.value();
     }
 };

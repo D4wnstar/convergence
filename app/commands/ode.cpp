@@ -27,13 +27,16 @@ void ode_solve(const ODESolveArgs& args) {
     using namespace conv;
 
     const auto ctx = expr::Context::standard(args.variables);
-    const auto ast = expr::parse(args.expr, ctx);
+    if (!ctx) {
+        throw CLI::ParseError{std::format("Invalid variables. Reason: {}", ctx.error().message), 1};
+    }
 
+    const auto ast = expr::parse(args.expr, *ctx);
     if (!ast) {
         const auto msg = std::format(
             "Failed to parse expression '{}'. Reason: {}",
             args.expr,
-            ast.error().what()
+            ast.error().message
         );
         throw CLI::ParseError{msg, 1};
     }

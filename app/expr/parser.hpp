@@ -1,16 +1,17 @@
 #pragma once
 
 #include "ast.hpp"
+#include "convergence/internal/errors.hpp"
 #include <algorithm>
-#include <cassert>
 #include <cstdint>
 #include <expected>
 #include <iterator>
 #include <optional>
 #include <ranges>
+#include <source_location>
 #include <stack>
-#include <stdexcept>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <utility>
 #include <variant>
@@ -18,22 +19,24 @@
 
 namespace conv::expr {
 
-struct DuplicateNameError : public std::runtime_error {
+struct DuplicateNameError {
+    std::string message;
+
     DuplicateNameError(std::string name, std::string role)
-        : std::runtime_error{
+        : message{
               "Duplicate name found: '" + std::move(name) + "' is already a '" + std::move(role) +
-              "'"
+                  "'",
           } {}
 
     DuplicateNameError(std::string name, std::string role1, std::string role2)
-        : std::runtime_error{
+        : message{
               "Duplicate name found: '" + std::move(name) + "' cannot simultaneously be a '" +
-              std::move(role1) + "' and a '" + std::move(role2) + "'"
+                  std::move(role1) + "' and a '" + std::move(role2) + "'",
           } {}
 };
 
-struct ParseError : public std::runtime_error {
-    explicit ParseError(const std::string& message) : std::runtime_error{message} {}
+struct ParseError {
+    std::string message;
 };
 
 class VariableRegistry {
@@ -43,11 +46,14 @@ class VariableRegistry {
   public:
     VariableRegistry() = default;
 
-    explicit VariableRegistry(std::vector<std::string> variables) {
+    static std::expected<VariableRegistry, DuplicateNameError>
+    from(std::vector<std::string> variables) {
+        VariableRegistry reg{};
         for (auto&& name : variables) {
-            auto result = this->add(std::move(name));
-            if (!result) { throw std::move(result).error(); }
+            const auto result = reg.add(std::move(name));
+            if (!result) { return std::unexpected{result.error()}; }
         }
+        return reg;
     }
 
     std::expected<Slot, DuplicateNameError> add(std::string name) {
@@ -134,15 +140,17 @@ class Context {
     ConstantRegistry constants_;
     FunctionRegistry functions_;
 
-  public:
-    Context(VariableRegistry vars, ConstantRegistry consts, FunctionRegistry fns);
+    Context(VariableRegistry vars, ConstantRegistry consts, FunctionRegistry fns)
+        : variables_{std::move(vars)}, constants_{std::move(consts)}, functions_{std::move(fns)} {}
 
-    [[nodiscard]] static Context standard(std::vector<std::string> variables) {
-        return Context{
-            VariableRegistry{std::move(variables)},
-            ConstantRegistry::standard(),
-            FunctionRegistry::standard()
-        };
+  public:
+    static std::expected<Context, DuplicateNameError>
+    from(VariableRegistry vars, ConstantRegistry consts, FunctionRegistry fns);
+
+    static std::expected<Context, DuplicateNameError> standard(std::vector<std::string> variables) {
+        const auto var_reg = VariableRegistry::from(std::move(variables));
+        if (!var_reg) { return std::unexpected{var_reg.error()}; }
+        return Context::from(*var_reg, ConstantRegistry::standard(), FunctionRegistry::standard());
     }
 
     [[nodiscard]] const VariableRegistry& variables() const {
@@ -172,7 +180,9 @@ struct ParseState {
     }
 
     NodeIndex pop() {
-        if (this->idxs.empty()) { throw ParseError{"Tried to pop empty node stack"}; }
+        if (this->idxs.empty()) {
+            conv::internal::panic("Tried to pop empty node stack", std::source_location::current());
+        }
         const NodeIndex idx = this->idxs.top();
         this->idxs.pop();
         return idx;

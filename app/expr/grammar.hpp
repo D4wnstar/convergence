@@ -5,6 +5,7 @@
 #include "utils.hpp"
 #include <algorithm>
 #include <cstddef>
+#include <stdexcept>
 #include <string>
 #include <tao/pegtl/ascii.hpp>
 #include <tao/pegtl/config.hpp>
@@ -135,7 +136,7 @@ struct actions<name> {
             return;
         }
 
-        throw ParseError{"Variable or constant '" + name + "' is not known."};
+        throw std::runtime_error{"Variable or constant '" + name + "' is not known."};
     }
 };
 
@@ -168,7 +169,7 @@ struct actions<call> {
             if (arg_count != fn.arity) {
                 const auto argc = std::to_string(arg_count);
                 const auto arity = std::to_string(fn.arity);
-                throw ParseError{
+                throw std::runtime_error{
                     "Function '" + fn_name + "' received " + argc + " arguments; expected " + arity,
                 };
             }
@@ -186,7 +187,7 @@ struct actions<call> {
             return;
         }
 
-        throw ParseError{"Function '" + fn_name + "' is not known."};
+        throw std::runtime_error{"Function '" + fn_name + "' is not known."};
     }
 };
 

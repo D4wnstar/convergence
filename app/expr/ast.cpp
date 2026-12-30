@@ -1,9 +1,9 @@
 #include "ast.hpp"
+#include "convergence/internal/errors.hpp"
 #include <cmath>
+#include <source_location>
 #include <span>
-#include <stdexcept>
 #include <string>
-#include <utility>
 #include <variant>
 #include <vector>
 
@@ -11,10 +11,11 @@ namespace conv::expr {
 
 Value AST::eval(std::span<const Value> args, NodeIndex idx) const {
     if (args.size() != this->variable_count()) {
-        throw std::invalid_argument{
+        conv::internal::panic(
             "This expression expects " + std::to_string(this->variable_count()) +
-            " arguments, but " + std::to_string(args.size()) + " were given"
-        };
+                " arguments, but " + std::to_string(args.size()) + " were given",
+            std::source_location::current()
+        );
     }
 
     const Node& node = this->node_at(idx);
@@ -46,7 +47,7 @@ Value AST::eval(std::span<const Value> args, NodeIndex idx) const {
         case BinaryOperation::Pow: return std::pow(left, right);
         }
     }
-    std::unreachable();
+    conv::internal::panic("Unhandled AST node type", std::source_location::current());
 }
 
 } // namespace conv::expr

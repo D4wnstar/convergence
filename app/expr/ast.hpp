@@ -1,12 +1,14 @@
 #pragma once
 
+#include "convergence/internal/errors.hpp"
 #include <array>
 #include <concepts>
 #include <cstddef>
 #include <cstdint>
+#include <expected>
 #include <functional>
+#include <source_location>
 #include <span>
-#include <stdexcept>
 #include <string>
 #include <utility>
 #include <variant>
@@ -73,12 +75,18 @@ struct FunctionType<std::index_sequence<I...>> {
 template <std::size_t N>
 using Function = ast_details::FunctionType<std::make_index_sequence<N>>::Type;
 
+struct ArgCountError {
+    std::string message;
+};
+
 class AST {
   private:
     std::vector<Node> nodes_;
     std::vector<NamedFunction> functions_;
     NodeIndex root_;
     Slot variable_count_;
+
+    [[nodiscard]] Value eval(std::span<const Value> args, NodeIndex idx) const;
 
   public:
     AST(std::vector<Node> nodes,
@@ -104,8 +112,6 @@ class AST {
         return this->variable_count_;
     }
 
-    [[nodiscard]] Value eval(std::span<const Value> args, NodeIndex idx) const;
-
     [[nodiscard]] Value eval(std::span<const Value> args) const {
         return this->eval(args, this->root());
     };
@@ -117,17 +123,51 @@ class AST {
         return this->eval(input);
     };
 
+    [[nodiscard]] std::expected<Value, ArgCountError> try_eval(std::span<const Value> args) const {
+        if (args.size() != this->variable_count()) {
+            return std::unexpected{ArgCountError{
+                "This expression expects " + std::to_string(this->variable_count()) +
+                    " arguments, but " + std::to_string(args.size()) + " were given",
+            }};
+        }
+
+        return this->eval(args);
+    }
+
+    template <typename... Args>
+        requires(std::constructible_from<Value, Args> && ...)
+    [[nodiscard]] std::expected<Value, ArgCountError> try_eval(Args&&... args) const {
+
+        if (sizeof...(Args) != this->variable_count()) {
+            return std::unexpected{ArgCountError{
+                "This expression expects " + std::to_string(this->variable_count()) +
+                    " arguments, but " + std::to_string(sizeof...(Args)) + " were given",
+            }};
+        }
+
+        return this->eval(std::forward<Args>(args)...);
+    };
+
     template <std::size_t N>
-    [[nodiscard]] Function<N> as_function() const& {
-        if (this->variable_count() != N) {
-            throw std::invalid_argument(
+    [[nodiscard]] std::expected<Function<N>, ArgCountError> try_as_function() const& {
+        if (N != this->variable_count()) {
+            return std::unexpected{ArgCountError{
                 "This expression's number of variables (" + std::to_string(this->variable_count()) +
-                ") does not match the requested number of function arguments (" +
-                std::to_string(N) + ")"
-            );
+                    ") does not match the requested number of function arguments (" +
+                    std::to_string(N) + ")",
+            }};
         }
 
         return Function<N>{[this](auto... args) { return this->eval(args...); }};
+    }
+
+    template <std::size_t N>
+    [[nodiscard]] Function<N> as_function() const& {
+        const auto result = this->try_as_function<N>();
+        if (!result) {
+            conv::internal::panic(result.error().message, std::source_location::current());
+        }
+        return *result;
     };
 };
 

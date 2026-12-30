@@ -1,3 +1,5 @@
+#pragma once
+
 #include <cstdio>
 #include <cstdlib>
 #include <format>
@@ -8,7 +10,7 @@
 
 namespace conv::internal {
 
-inline void panic(std::string_view message, std::source_location loc) {
+[[noreturn]] inline void panic(std::string_view message, std::source_location loc) {
     std::println(
         std::cerr,
         "Irrecoverable error at line {}:{} of function '{}' in file '{}': {}",
