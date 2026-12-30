@@ -4,6 +4,8 @@
 #include <source_location>
 #include <span>
 #include <string>
+#include <type_traits>
+#include <utility>
 #include <variant>
 #include <vector>
 
@@ -19,35 +21,44 @@ Value AST::eval(std::span<const Value> args, NodeIndex idx) const {
     }
 
     const Node& node = this->node_at(idx);
-    if (const auto* lit = std::get_if<Literal>(&node)) { return lit->value; }
-    if (const auto* var = std::get_if<Variable>(&node)) { return args[var->slot]; } // NOLINT
-    if (const auto* call = std::get_if<Call>(&node)) {
-        std::vector<Value> evaled_children{};
-        evaled_children.reserve(call->children.size());
-        for (const auto child : call->children) {
-            evaled_children.push_back(this->eval(args, child));
-        }
-        return this->function_at(call->fn).call(evaled_children);
-    }
-    if (const auto* unary = std::get_if<Unary>(&node)) {
-        const Value evaled_child = this->eval(args, unary->child);
-        switch (unary->op) {
-        case UnaryOperation::Pos: return evaled_child;
-        case UnaryOperation::Neg: return -evaled_child;
-        }
-    }
-    if (const auto* binary = std::get_if<Binary>(&node)) {
-        const Value left = this->eval(args, binary->left);
-        const Value right = this->eval(args, binary->right);
-        switch (binary->op) {
-        case BinaryOperation::Add: return left + right;
-        case BinaryOperation::Sub: return left - right;
-        case BinaryOperation::Mul: return left * right;
-        case BinaryOperation::Div: return left / right;
-        case BinaryOperation::Pow: return std::pow(left, right);
-        }
-    }
-    conv::internal::panic("Unhandled AST node type", std::source_location::current());
+
+    return std::visit(
+        [this, &args](const auto& node) {
+            using T = std::remove_cvref_t<decltype(node)>;
+
+            if constexpr (std::is_same_v<T, Literal>) {
+                return node.value;
+            } else if constexpr (std::is_same_v<T, Variable>) {
+                return args[node.slot]; // NOLINT .at on std::span is C++26
+            } else if constexpr (std::is_same_v<T, Call>) {
+                std::vector<Value> evaled_children{};
+                evaled_children.reserve(node.children.size());
+                for (const auto child : node.children) {
+                    evaled_children.push_back(this->eval(args, child));
+                }
+                return this->function_at(node.fn).call(evaled_children);
+            } else if constexpr (std::is_same_v<T, Unary>) {
+                const Value evaled_child = this->eval(args, node.child);
+                switch (node.op) {
+                case UnaryOperation::Pos: return evaled_child;
+                case UnaryOperation::Neg: return -evaled_child;
+                }
+            } else if constexpr (std::is_same_v<T, Binary>) {
+                const Value left = this->eval(args, node.left);
+                const Value right = this->eval(args, node.right);
+                switch (node.op) {
+                case BinaryOperation::Add: return left + right;
+                case BinaryOperation::Sub: return left - right;
+                case BinaryOperation::Mul: return left * right;
+                case BinaryOperation::Div: return left / right;
+                case BinaryOperation::Pow: return std::pow(left, right);
+                }
+            }
+
+            std::unreachable();
+        },
+        node
+    );
 }
 
 } // namespace conv::expr
