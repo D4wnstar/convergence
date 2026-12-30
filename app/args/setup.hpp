@@ -37,6 +37,7 @@ void add_ode_solve_subcommand(CLI::App* ode, CLIArgs& cli_args);
 void add_ode_observed_order_subcommand(CLI::App* ode, CLIArgs& cli_args);
 
 inline void setup_cli(CLI::App& app, CLIArgs& args) {
+    app.require_subcommand(1);
     add_ode_subcommand(app, args);
 }
 

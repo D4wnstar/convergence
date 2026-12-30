@@ -7,6 +7,7 @@ namespace conv::cli {
 
 void add_ode_subcommand(CLI::App& app, CLIArgs& cli_args) {
     auto* ode = app.add_subcommand("ode", "The ODE solver toolset");
+    ode->require_subcommand(1);
     add_ode_solve_subcommand(ode, cli_args);
     add_ode_observed_order_subcommand(ode, cli_args);
 }
