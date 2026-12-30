@@ -59,54 +59,61 @@ root         ::= space* expr space* eof
 Whitespace ignored everywhere except within number and identifier
 */
 
-using namespace TAO_PEGTL_NAMESPACE;
+namespace pegtl = TAO_PEGTL_NAMESPACE;
 
 // NOLINTBEGIN(readability-identifier-naming): PEGTL convention is to use snake_case names
 template <typename T>
-struct token : pad<T, space, space> {};
+struct token : pegtl::pad<T, pegtl::space, pegtl::space> {};
 
-struct plus_sign : token<one<'+'>> {};
-struct minus_sign : token<one<'-'>> {};
-struct star_sign : token<one<'*'>> {};
-struct slash_sign : token<one<'/'>> {};
-struct caret_sign : token<one<'^'>> {};
-struct lparen : token<one<'('>> {};
-struct rparen : token<one<')'>> {};
-struct comma : token<one<','>> {};
+struct plus_sign : token<pegtl::one<'+'>> {};
+struct minus_sign : token<pegtl::one<'-'>> {};
+struct star_sign : token<pegtl::one<'*'>> {};
+struct slash_sign : token<pegtl::one<'/'>> {};
+struct caret_sign : token<pegtl::one<'^'>> {};
+struct lparen : token<pegtl::one<'('>> {};
+struct rparen : token<pegtl::one<')'>> {};
+struct comma : token<pegtl::one<','>> {};
 
-struct decimal : seq<one<'.'>, plus<digit>> {};
-struct scientific : seq<one<'e', 'E'>, opt<one<'+', '-'>>, plus<digit>> {};
-struct number : seq<plus<digit>, opt<decimal>, opt<scientific>> {}; // Creates Literal
-struct identifier : seq<alpha, star<sor<alpha, digit, one<'_'>>>> {};
+struct decimal : pegtl::seq<pegtl::one<'.'>, pegtl::plus<pegtl::digit>> {};
+struct scientific
+    : pegtl::
+          seq<pegtl::one<'e', 'E'>, pegtl::opt<pegtl::one<'+', '-'>>, pegtl::plus<pegtl::digit>> {};
+struct number : pegtl::seq<pegtl::plus<pegtl::digit>, pegtl::opt<decimal>, pegtl::opt<scientific>> {
+}; // Creates Literal
+struct identifier
+    : pegtl::
+          seq<pegtl::alpha, pegtl::star<pegtl::sor<pegtl::alpha, pegtl::digit, pegtl::one<'_'>>>> {
+};
 struct name : identifier {}; // Creates Literal or Variable
 struct group;
 struct expr;
-struct call_head : seq<identifier, lparen> {};                             // Starts the arg count
-struct fn_arg : seq<expr> {};                                              // Adds one arg
-struct call : seq<call_head, opt<fn_arg, star<comma, fn_arg>>, rparen> {}; // Creates Call
+struct call_head : pegtl::seq<identifier, lparen> {}; // Starts the arg count
+struct fn_arg : pegtl::seq<expr> {};                  // Adds one arg
+struct call : pegtl::seq<call_head, pegtl::opt<fn_arg, pegtl::star<comma, fn_arg>>, rparen> {
+}; // Creates Call
 struct number_token : token<number> {};
 struct name_token : token<name> {};
-struct primary : sor<call, name_token, number_token, group> {};
+struct primary : pegtl::sor<call, name_token, number_token, group> {};
 
 struct power;
 struct product;
-struct pos_unary : seq<plus_sign, power> {};  // Creates Unary(Pos)
-struct neg_unary : seq<minus_sign, power> {}; // Creates Unary(Neg)
-struct atom : sor<pos_unary, neg_unary, power> {};
-struct add_tail : seq<plus_sign, product> {};  // Creates Binary(Add)
-struct sub_tail : seq<minus_sign, product> {}; // Creates Binary(Sub)
-struct mul_tail : seq<star_sign, atom> {};     // Creates Binary(Mul)
-struct div_tail : seq<slash_sign, atom> {};    // Creates Binary(Div)
-struct power_tail : seq<caret_sign, atom> {};  // Creates Binary(Pow)
+struct pos_unary : pegtl::seq<plus_sign, power> {};  // Creates Unary(Pos)
+struct neg_unary : pegtl::seq<minus_sign, power> {}; // Creates Unary(Neg)
+struct atom : pegtl::sor<pos_unary, neg_unary, power> {};
+struct add_tail : pegtl::seq<plus_sign, product> {};  // Creates Binary(Add)
+struct sub_tail : pegtl::seq<minus_sign, product> {}; // Creates Binary(Sub)
+struct mul_tail : pegtl::seq<star_sign, atom> {};     // Creates Binary(Mul)
+struct div_tail : pegtl::seq<slash_sign, atom> {};    // Creates Binary(Div)
+struct power_tail : pegtl::seq<caret_sign, atom> {};  // Creates Binary(Pow)
 
-struct power : seq<primary, opt<power_tail>> {};
-struct product : seq<atom, star<sor<mul_tail, div_tail>>> {};
-struct expr : seq<product, star<sor<add_tail, sub_tail>>> {};
-struct group : seq<lparen, expr, rparen> {};
-struct root : must<token<expr>, eof> {};
+struct power : pegtl::seq<primary, pegtl::opt<power_tail>> {};
+struct product : pegtl::seq<atom, pegtl::star<pegtl::sor<mul_tail, div_tail>>> {};
+struct expr : pegtl::seq<product, pegtl::star<pegtl::sor<add_tail, sub_tail>>> {};
+struct group : pegtl::seq<lparen, expr, rparen> {};
+struct root : pegtl::must<token<expr>, pegtl::eof> {};
 
 template <typename Rule>
-struct actions : nothing<Rule> {};
+struct actions : pegtl::nothing<Rule> {};
 // NOLINTEND(readability-identifier-naming)
 
 template <>
