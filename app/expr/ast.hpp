@@ -8,7 +8,6 @@
 #include <expected>
 #include <functional>
 #include <memory>
-#include <source_location>
 #include <span>
 #include <string>
 #include <utility>
@@ -165,9 +164,7 @@ class AST {
     template <std::size_t N>
     [[nodiscard]] Function<N> as_function() const& {
         const auto result = this->try_as_function<N>();
-        if (!result) {
-            conv::internal::panic(result.error().message, std::source_location::current());
-        }
+        if (!result) { conv::internal::panic(result.error().message); }
         return *result;
     };
 
@@ -191,9 +188,7 @@ class AST {
     template <std::size_t N>
     [[nodiscard]] Function<N> into_function() && {
         const auto result = std::move(*this).try_into_function<N>();
-        if (!result) {
-            conv::internal::panic(result.error().message, std::source_location::current());
-        }
+        if (!result) { conv::internal::panic(result.error().message); }
         return *result;
     };
 };

@@ -10,7 +10,6 @@
 #include <iostream>
 #include <numbers>
 #include <ranges>
-#include <source_location>
 #include <span>
 #include <string>
 #include <string_view>
@@ -91,7 +90,7 @@ ConstantRegistry ConstantRegistry::standard() {
 
     const auto add = [&registry](std::string name, Value value) {
         if (!registry.add(std::move(name), value)) {
-            conv::internal::panic("Duplicate standard constant", std::source_location::current());
+            conv::internal::panic("Duplicate standard constant");
         }
     };
 
@@ -110,20 +109,16 @@ FunctionRegistry FunctionRegistry::standard() {
 
     const auto add_unary = [&registry](std::string name, UnaryMathFunction fn) {
         const auto result = registry.add(std::move(name), 1, [fn](std::span<const Value> args) {
-            return fn(args[0]); // NOLINT
+            return fn(args[0]); // NOLINT std::span .at is C++26
         });
-        if (!result) {
-            conv::internal::panic("Duplicate standard function", std::source_location::current());
-        }
+        if (!result) { conv::internal::panic("Duplicate standard function"); }
     };
 
     const auto add_binary = [&registry](std::string name, BinaryMathFunction fn) {
         const auto result = registry.add(std::move(name), 2, [fn](std::span<const Value> args) {
-            return fn(args[0], args[1]); // NOLINT
+            return fn(args[0], args[1]); // NOLINT std::span .at is C++26
         });
-        if (!result) {
-            conv::internal::panic("Duplicate standard function", std::source_location::current());
-        }
+        if (!result) { conv::internal::panic("Duplicate standard function"); }
     };
 
     add_unary("sin", std::sin);

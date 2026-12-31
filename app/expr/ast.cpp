@@ -1,7 +1,6 @@
 #include "ast.hpp"
 #include "convergence/internal/errors.hpp"
 #include <cmath>
-#include <source_location>
 #include <span>
 #include <string>
 #include <type_traits>
@@ -15,8 +14,7 @@ Value AST::eval(std::span<const Value> args, NodeIndex idx) const {
     if (args.size() != this->variable_count()) {
         conv::internal::panic(
             "This expression expects " + std::to_string(this->variable_count()) +
-                " arguments, but " + std::to_string(args.size()) + " were given",
-            std::source_location::current()
+            " arguments, but " + std::to_string(args.size()) + " were given"
         );
     }
 

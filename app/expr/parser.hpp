@@ -8,7 +8,6 @@
 #include <iterator>
 #include <optional>
 #include <ranges>
-#include <source_location>
 #include <stack>
 #include <string>
 #include <string_view>
@@ -180,9 +179,7 @@ struct ParseState {
     }
 
     NodeIndex pop() {
-        if (this->idxs.empty()) {
-            conv::internal::panic("Tried to pop empty node stack", std::source_location::current());
-        }
+        if (this->idxs.empty()) { conv::internal::panic("Tried to pop empty node stack"); }
         const NodeIndex idx = this->idxs.top();
         this->idxs.pop();
         return idx;

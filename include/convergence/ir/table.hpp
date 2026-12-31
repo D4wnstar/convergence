@@ -7,7 +7,6 @@
 #include <format>
 #include <functional>
 #include <ranges>
-#include <source_location>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -135,9 +134,7 @@ class Table {
     template <typename T>
     void add_column(std::string label, std::vector<T> data) {
         const auto result = this->try_add_column(std::move(label), std::move(data));
-        if (!result) {
-            conv::internal::panic(result.error().message, std::source_location::current());
-        }
+        if (!result) { conv::internal::panic(result.error().message); }
     }
 
     std::expected<void, std::variant<SizeError, TypeError>> try_add_row(std::vector<Cell> data);
@@ -146,7 +143,7 @@ class Table {
         const auto result = this->try_add_row(std::move(data));
         if (!result) {
             const auto msg = std::visit([](const auto& e) { return e.message; }, result.error());
-            conv::internal::panic(msg, std::source_location::current());
+            conv::internal::panic(msg);
         }
     }
 

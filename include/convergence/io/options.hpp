@@ -2,7 +2,6 @@
 
 #include "convergence/internal/errors.hpp"
 #include <expected>
-#include <source_location>
 #include <string>
 
 namespace conv::io {
@@ -30,7 +29,7 @@ class CSVOptions {
 
     CSVOptions with_separator(char c) {
         const auto result = this->try_with_separator(c);
-        if (!result) { conv::internal::panic(result.error(), std::source_location::current()); }
+        if (!result) { conv::internal::panic(result.error()); }
         return result.value();
     }
 };

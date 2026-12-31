@@ -9,7 +9,8 @@
 
 namespace conv::internal {
 
-[[noreturn]] inline void panic(std::string_view message, std::source_location loc) {
+[[noreturn]] inline void
+panic(std::string_view message, std::source_location loc = std::source_location::current()) {
     std::cerr << std::format(
         "Irrecoverable error at line {}:{} of function '{}' in file '{}': {}\n",
         loc.line(),
