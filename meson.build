@@ -10,6 +10,14 @@ project(
     ],
 )
 
+compiler = meson.get_compiler('cpp')
+if compiler.get_id() == 'gcc' and compiler.version().version_compare('<13')
+    error('Convergence requires at least GCC 13')
+endif
+if compiler.get_id() == 'clang' and compiler.version().version_compare('<19')
+    error('Convergence requires at least Clang 19')
+endif
+
 public_inc = include_directories('include')
 
 subdir('src') # libconvergence
