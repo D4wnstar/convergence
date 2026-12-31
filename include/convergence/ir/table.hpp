@@ -147,10 +147,19 @@ class Table {
 
 class RowView {
   private:
+    // Small functor to access cells in std::ranges functions
+    struct Accessor {
+        const Table* table;
+        std::size_t row;
+
+        [[nodiscard]] CellView operator()(std::size_t col) const {
+            return this->table->col(col).row(this->row);
+        }
+    };
+
     // Store a view on construction so that we can use it as an iterator later
-    using View = std::ranges::transform_view<
-        std::ranges::iota_view<std::size_t, std::size_t>,
-        std::function<CellView(std::size_t)>>;
+    using View =
+        std::ranges::transform_view<std::ranges::iota_view<std::size_t, std::size_t>, Accessor>;
 
     const Table* table_;
     std::size_t row_;
@@ -161,9 +170,7 @@ class RowView {
         : table_{&table}, row_{row},
           view_{
               std::views::iota(std::size_t{0}, table.ncols()) |
-                  std::views::transform(std::function{[&table, row](std::size_t col) {
-                      return table.col(col).row(row);
-                  }}),
+                  std::views::transform(Accessor{.table = &table, .row = row}),
           } {}
 
     [[nodiscard]] std::size_t size() const {
@@ -185,10 +192,18 @@ class RowView {
 
 class RowsView {
   private:
+    // Small functor to access cells in std::ranges functions
+    struct Accessor {
+        const Table* table;
+
+        [[nodiscard]] RowView operator()(std::size_t row) const {
+            return this->table->row(row);
+        }
+    };
+
     // Store a view on construction so that we can use it as an iterator later
-    using View = std::ranges::transform_view<
-        std::ranges::iota_view<std::size_t, std::size_t>,
-        std::function<RowView(std::size_t)>>;
+    using View =
+        std::ranges::transform_view<std::ranges::iota_view<std::size_t, std::size_t>, Accessor>;
 
     const Table* table_;
     View view_;
@@ -197,9 +212,7 @@ class RowsView {
     explicit RowsView(const Table& table)
         : table_{&table}, view_{
                               std::views::iota(std::size_t{0}, table.nrows()) |
-                                  std::views::transform(std::function{[&table](std::size_t row) {
-                                      return table.row(row);
-                                  }}),
+                                  std::views::transform(Accessor{&table}),
                           } {}
 
     [[nodiscard]] std::size_t size() const {
