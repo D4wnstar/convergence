@@ -12,7 +12,7 @@ struct ODESolveArgs {
     double t_start = 0.0;
     double x_start = 0.0;
     double t_end = 1.0;
-    double delta_t = 0.1;
+    double timestep = 0.1;
     std::vector<double> from;
     std::string method_name{"euler"};
     std::string out_path;

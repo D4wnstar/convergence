@@ -48,7 +48,7 @@ void ode_solve(const ODESolveArgs& args) {
     const double x_start = args.from.empty() ? args.x_start : args.from.at(1);
 
     const ode::Problem problem{t_start, x_start, f};
-    const ode::SolverOptions options{.timestep = args.delta_t, .t_end = args.t_end};
+    const ode::SolverOptions options{.timestep = args.timestep, .t_end = args.t_end};
     const ode::Solver solver{problem, options, method};
 
     const auto results = solver.solve();
