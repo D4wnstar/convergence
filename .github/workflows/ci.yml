@@ -15,7 +15,7 @@ concurrency:
 jobs:
   build:
     name: Build and test (${{ matrix.name }})
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
 
     strategy:
       fail-fast: false
@@ -26,17 +26,15 @@ jobs:
             cxx: g++
             packages: gcc g++
             meson_args: --buildtype=debugoptimized
-          # Versioning of clang is important because the default Clang 18 on
-          # Ubuntu 24.04 is not recent enough
           - name: Clang
-            cc: clang-20
-            cxx: clang++-20
-            packages: clang-20 libclang-rt-20-dev
+            cc: clang
+            cxx: clang++
+            packages: clang
             meson_args: --buildtype=debugoptimized
           - name: Clang ASan/UBSan
-            cc: clang-20
-            cxx: clang++-20
-            packages: clang-20 libclang-rt-20-dev
+            cc: clang
+            cxx: clang++
+            packages: clang
             meson_args: --buildtype=debug -Db_sanitize=address,undefined -Db_lundef=false
 
     steps:
@@ -66,7 +64,7 @@ jobs:
 
   checks:
     name: Lint and format
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
 
     steps:
       - name: Checkout
@@ -75,18 +73,18 @@ jobs:
       - name: Install check dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y meson ninja-build clang-20 clang-format-20 clang-tidy-20
+          sudo apt-get install -y meson ninja-build clang clang-format clang-tidy
 
       - name: Override Clang tools with more recent versions
         run: |
-          sudo ln -sf "$(command -v clang-format-20)" /usr/local/bin/clang-format
-          sudo ln -sf "$(command -v clang-tidy-20)" /usr/local/bin/clang-tidy
-          sudo ln -sf "$(command -v run-clang-tidy-20)" /usr/local/bin/run-clang-tidy
+          sudo ln -sf "$(command -v clang-format)" /usr/local/bin/clang-format
+          sudo ln -sf "$(command -v clang-tidy)" /usr/local/bin/clang-tidy
+          sudo ln -sf "$(command -v run-clang-tidy)" /usr/local/bin/run-clang-tidy
 
       - name: Configure
         env:
-          CC: clang-20
-          CXX: clang++-20
+          CC: clang
+          CXX: clang++
         run: |
           meson setup build \
             --default-library=static \
