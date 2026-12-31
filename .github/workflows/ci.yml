@@ -15,7 +15,7 @@ concurrency:
 jobs:
   build:
     name: Build and test (${{ matrix.name }})
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-24.04
 
     strategy:
       fail-fast: false
@@ -24,17 +24,19 @@ jobs:
           - name: GCC
             cc: gcc
             cxx: g++
+            # On 24.04, default is GCC 13, which is exactly the minimum supports
             packages: gcc g++
             meson_args: --buildtype=debugoptimized
           - name: Clang
-            cc: clang
-            cxx: clang++
-            packages: clang
+            cc: clang-16
+            cxx: clang++-16
+            # On 24.04, default is Clang 18, so we use 16 to test minimum support
+            packages: clang-16 libclang-rt-16-dev
             meson_args: --buildtype=debugoptimized
           - name: Clang ASan/UBSan
-            cc: clang
-            cxx: clang++
-            packages: clang
+            cc: clang-16
+            cxx: clang++-16
+            packages: clang-16 libclang-rt-16-dev
             meson_args: --buildtype=debug -Db_sanitize=address,undefined -Db_lundef=false
 
     steps:
@@ -64,7 +66,7 @@ jobs:
 
   checks:
     name: Lint and format
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout
@@ -73,18 +75,18 @@ jobs:
       - name: Install check dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y meson ninja-build clang clang-format clang-tidy
+          sudo apt-get install -y meson ninja-build clang-16 clang-format-16 clang-tidy-16
 
-      - name: Override Clang tools with more recent versions
+      - name: Override Clang tools with older versions
         run: |
-          sudo ln -sf "$(command -v clang-format)" /usr/local/bin/clang-format
-          sudo ln -sf "$(command -v clang-tidy)" /usr/local/bin/clang-tidy
-          sudo ln -sf "$(command -v run-clang-tidy)" /usr/local/bin/run-clang-tidy
+          sudo ln -sf "$(command -v clang-format-16)" /usr/local/bin/clang-format
+          sudo ln -sf "$(command -v clang-tidy-16)" /usr/local/bin/clang-tidy
+          sudo ln -sf "$(command -v run-clang-tidy-16)" /usr/local/bin/run-clang-tidy
 
       - name: Configure
         env:
-          CC: clang
-          CXX: clang++
+          CC: clang-16
+          CXX: clang++-16
         run: |
           meson setup build \
             --default-library=static \
