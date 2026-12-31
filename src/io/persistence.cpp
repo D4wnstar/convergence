@@ -108,7 +108,7 @@ std::expected<void, IOError> save_csv(
     auto tmp_file = std::ofstream{tmp_path};
     if (!tmp_file.is_open()) {
         return std::unexpected{IOError{
-            .message = "Failed to open temporary file",
+            .message = "Failed to open file",
             .filepath = filepath,
             .code = {errno, std::generic_category()},
         }};
@@ -129,7 +129,7 @@ std::expected<void, IOError> save_csv(
     tmp_file.close();
     if (tmp_file.fail()) {
         return std::unexpected{IOError{
-            .message = "Failed to close temporary file",
+            .message = "Failed to close file",
             .filepath = filepath,
             .code = {errno, std::generic_category()},
         }};

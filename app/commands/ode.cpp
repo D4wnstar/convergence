@@ -9,6 +9,7 @@
 #include "convergence/ode/solver.hpp"
 #include "parser.hpp"
 #include <algorithm>
+#include <cassert>
 #include <cctype>
 #include <filesystem>
 #include <format>
@@ -25,7 +26,27 @@ namespace {
 
 ode::Method* string_to_method(const std::string& name) {
     if (name == "euler") { return ode::euler; }
-    throw conv::cli::CommandError{"No method called '" + name + "'"};
+    throw cli::CommandError{"No method called '" + name + "'"};
+}
+
+void validate_path(const std::filesystem::path& path) {
+    if (std::filesystem::is_directory(path)) {
+        throw cli::CommandError{"Output path already exists and is a directory"};
+    }
+
+    // Trailing slash means path is dir
+    if (!path.has_filename()) { throw cli::CommandError{"Output path cannot be a directory"}; }
+
+    // All parent folders must exist or path must be at the root
+    auto parent = path;
+    while (parent.has_parent_path() && parent != "/") {
+        parent = parent.parent_path();
+        if (!std::filesystem::exists(parent)) {
+            throw cli::CommandError{
+                std::format("Parent folder '{}' does not exist", parent.string())
+            };
+        }
+    }
 }
 
 void to_lower(std::string& s) {
@@ -60,6 +81,7 @@ void save_csv(const ode::SimulationResults& results, const std::filesystem::path
 } // namespace
 
 void ode_solve(const ODESolveArgs& args) {
+    validate_path(args.out_path);
 
     const auto ctx = expr::Context::standard(args.variables);
     if (!ctx) {
