@@ -50,12 +50,16 @@ void add_ode_solve_subcommand(CLI::App* ode, CLIArgs& cli_args) {
         ->description(std::format("The timestep (default: {})", args->timestep));
     solve->add_option("-m,--method,--with", args->method_name)
         ->description(std::format("The timestepping method (default: {})", args->method_name));
+    solve->add_option(
+        "-f,--format",
+        args->format,
+        "The format of the output file (default: chosen from the output file's extension)"
+    );
     solve
         ->add_option(
             "-o,--output",
             args->out_path,
-            "The path to output the results to. The extension is used to auto-detect the file "
-            "format. Use '-' for stdout"
+            "The path to output the results to. Use '-' for stdout"
         )
         ->required();
 

@@ -10,6 +10,8 @@
 
 namespace conv::io {
 
+enum class Formats { CSV };
+
 struct IOError {
     std::string message;
     std::filesystem::path filepath;

@@ -8,12 +8,18 @@
 #include "convergence/ode/problem.hpp"
 #include "convergence/ode/solver.hpp"
 #include "parser.hpp"
+#include <algorithm>
+#include <cctype>
+#include <filesystem>
 #include <format>
 #include <iostream>
 #include <string>
+#include <string_view>
 #include <utility>
 
 namespace conv::cli::commands {
+
+using namespace conv;
 
 namespace {
 
@@ -22,10 +28,38 @@ ode::Method* string_to_method(const std::string& name) {
     throw conv::cli::CommandError{"No method called '" + name + "'"};
 }
 
+void to_lower(std::string& s) {
+    std::ranges::transform(s, s.begin(), [](const char c) {
+        return static_cast<char>(std::tolower(c));
+    });
+}
+
+io::Formats ext_to_format(std::string_view ext) {
+    if (ext == ".csv") { return io::Formats::CSV; }
+    throw cli::CommandError{std::format("Extension '{}' is not supported", ext)};
+}
+
+io::Formats name_to_format(std::string_view name) {
+    if (name == "csv") { return io::Formats::CSV; }
+    throw cli::CommandError{std::format("Format '{}' is not supported", name)};
+}
+
+void save_csv(const ode::SimulationResults& results, const std::filesystem::path& path) {
+    const auto result = io::save_csv(results.to_table(), path);
+    if (!result) {
+        throw cli::CommandError{std::format(
+            "Saving results to {} failed. Reason: {} (Error {}: {})",
+            result.error().filepath.string(),
+            result.error().message,
+            result.error().code.value(),
+            result.error().code.message()
+        )};
+    }
+}
+
 } // namespace
 
 void ode_solve(const ODESolveArgs& args) {
-    using namespace conv;
 
     const auto ctx = expr::Context::standard(args.variables);
     if (!ctx) {
@@ -35,7 +69,7 @@ void ode_solve(const ODESolveArgs& args) {
     auto ast = expr::parse(args.expr, *ctx);
     if (!ast) {
         const auto msg = std::format(
-            "Failed to parse expression '{}'. Reason: {}",
+            "Parsing expression '{}' failed. Reason: {}",
             args.expr,
             ast.error().message
         );
@@ -60,20 +94,28 @@ void ode_solve(const ODESolveArgs& args) {
         if (!result) {
             throw cli::CommandError{"Writing results failed. Reason: " + result.error().message};
         }
-    } else {
-        // Save to disk
-        const auto result = io::save_csv(results->to_table(), args.out_path);
-        if (!result) {
-            throw cli::CommandError{std::format(
-                "Saving results to {} failed. Reason: {} (Error {}: {})",
-                result.error().filepath.string(),
-                result.error().message,
-                result.error().code.value(),
-                result.error().code.message()
-            )};
-        }
-        std::cout << "Results saved to " << args.out_path << "\n";
+        return;
     }
+
+    // Save to disk
+    io::Formats format{};
+    if (args.format.empty()) {
+        // Autodetect format from extension
+        auto extension = args.out_path.extension().string(); // Includes leading dot
+        to_lower(extension);
+        format = ext_to_format(extension);
+    } else {
+        // Use user-given format
+        std::string name = args.format;
+        to_lower(name);
+        format = name_to_format(name);
+    }
+
+    switch (format) { // NOLINT remove when there is more than one case
+    case io::Formats::CSV: save_csv(*results, args.out_path); break;
+    }
+
+    std::cout << "Results saved to " << args.out_path << "\n";
 }
 
 void ode_observed_order(const ODEObservedOrderArgs& args) {

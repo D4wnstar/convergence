@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CLI/CLI.hpp"
+#include <filesystem>
 #include <string>
 #include <vector>
 
@@ -15,7 +16,8 @@ struct ODESolveArgs {
     double timestep = 0.1;
     std::vector<double> from;
     std::string method_name{"euler"};
-    std::string out_path;
+    std::string format;
+    std::filesystem::path out_path;
 };
 
 struct ODEObservedOrderArgs {
