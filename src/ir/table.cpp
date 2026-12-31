@@ -54,7 +54,7 @@ std::expected<void, TypeError> Column::push_back(Cell value) {
     );
 }
 
-std::expected<void, std::variant<SizeError, TypeError>> Table::add_row(std::vector<Cell> data) {
+std::expected<void, std::variant<SizeError, TypeError>> Table::try_add_row(std::vector<Cell> data) {
     // Validate size
     if (data.size() != this->ncols()) {
         const auto message = std::format(

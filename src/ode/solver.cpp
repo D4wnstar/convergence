@@ -1,11 +1,9 @@
 #include "convergence/ode/solver.hpp"
-#include "convergence/internal/errors.hpp"
 #include "convergence/ir/table.hpp"
 #include <cmath>
 #include <cstdint>
 #include <expected>
 #include <format>
-#include <source_location>
 #include <utility>
 #include <vector>
 
@@ -13,16 +11,8 @@ namespace conv::ode {
 
 conv::ir::Table SimulationResults::to_table() const {
     conv::ir::Table table{};
-    const auto result_t = table.add_column("times", this->times);
-    const auto result_x = table.add_column("points", this->points);
-
-    if (!result_t) {
-        conv::internal::panic(result_t.error().message, std::source_location::current());
-    }
-    if (!result_x) {
-        conv::internal::panic(result_x.error().message, std::source_location::current());
-    }
-
+    table.add_column("times", this->times);
+    table.add_column("points", this->points);
     return table;
 }
 

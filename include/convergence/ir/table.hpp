@@ -1,11 +1,13 @@
 #pragma once
 
+#include "convergence/internal/errors.hpp"
 #include <cstddef>
 #include <cstdint>
 #include <expected>
 #include <format>
 #include <functional>
 #include <ranges>
+#include <source_location>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -115,7 +117,7 @@ class Table {
     }
 
     template <typename T>
-    std::expected<void, SizeError> add_column(std::string label, std::vector<T> data) {
+    std::expected<void, SizeError> try_add_column(std::string label, std::vector<T> data) {
         // Validate size
         if (this->ncols() > 0 && data.size() != this->nrows()) {
             const auto message = std::format(
@@ -130,7 +132,23 @@ class Table {
         return {};
     }
 
-    std::expected<void, std::variant<SizeError, TypeError>> add_row(std::vector<Cell> data);
+    template <typename T>
+    void add_column(std::string label, std::vector<T> data) {
+        const auto result = this->try_add_column(std::move(label), std::move(data));
+        if (!result) {
+            conv::internal::panic(result.error().message, std::source_location::current());
+        }
+    }
+
+    std::expected<void, std::variant<SizeError, TypeError>> try_add_row(std::vector<Cell> data);
+
+    void add_row(std::vector<Cell> data) {
+        const auto result = this->try_add_row(std::move(data));
+        if (!result) {
+            const auto msg = std::visit([](const auto& e) { return e.message; }, result.error());
+            conv::internal::panic(msg, std::source_location::current());
+        }
+    }
 
     [[nodiscard]] const Column& col(std::size_t index) const {
         return this->columns_.at(index);
