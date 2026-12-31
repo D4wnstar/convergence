@@ -92,6 +92,7 @@ std::expected<SimulationResults, SolverError> Solver::solve() const {
     std::vector<double> ts{t};
     std::vector<double> xs{x};
     const std::uint64_t steps = std::ceil((t_end - t) / dt);
+    if (steps == 0) { return {{.times = std::move(ts), .points = std::move(xs)}}; }
 
     // Integrate all but the last step
     for (std::uint64_t i = 0; i < steps - 1; i++) {

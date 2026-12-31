@@ -6,10 +6,12 @@ doctest_impl_dep = declare_dependency(link_with: doctest_impl, dependencies: doc
 deps = [convergence_dep, doctest_impl_dep]
 
 euler_test = executable('test-euler', 'ode/euler.cpp', dependencies: deps)
+solver_test = executable('test-solver', 'ode/solver.cpp', dependencies: deps)
 ode_experiments_test = executable('test-ode-experiments', 'ode/experiments.cpp', dependencies: deps)
 table_test = executable('test-table', 'ir/table.cpp', dependencies: deps)
 
 test('test Euler', euler_test, suite: 'ode')
+test('test Solver', solver_test, suite: 'ode')
 test('test ODE experiments', ode_experiments_test, suite: 'ode')
 test('test Table', table_test, suite: 'ir')
 
