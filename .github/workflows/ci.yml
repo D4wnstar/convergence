@@ -88,7 +88,7 @@ jobs:
 
       - name: Override Clang tools with specific versions
         run: |
-          sudo ln -sf "$(command -v clang-format-19)" /usr/local/bin/clang-format
+          sudo ln -sf "$(command -v clang-format-23)" /usr/local/bin/clang-format
           sudo ln -sf "$(command -v clang-tidy-23)" /usr/local/bin/clang-tidy
           sudo ln -sf "$(command -v run-clang-tidy-23)" /usr/local/bin/run-clang-tidy
 
