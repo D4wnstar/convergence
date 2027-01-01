@@ -10,10 +10,10 @@ libconvergence = library(
     'convergence',
     convergence_sources,
     include_directories: public_inc,
-    install: get_option('install_lib'),
+    install: get_option('install_lib') and not meson.is_subproject(),
 )
 
-if get_option('install_lib')
+if get_option('install_lib') and not meson.is_subproject()
     pkgconfig = import('pkgconfig')
     pkgconfig.generate(
         libconvergence,
@@ -27,3 +27,5 @@ convergence_dep = declare_dependency(
     link_with: libconvergence,
     include_directories: public_inc,
 )
+
+meson.override_dependency('convergence', convergence_dep)

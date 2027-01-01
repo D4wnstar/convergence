@@ -22,15 +22,15 @@ public_inc = include_directories('include')
 
 subdir('src') # libconvergence
 
-if get_option('cli')
+if get_option('cli') and not meson.is_subproject()
     subdir('app/expr') # libexpr
     subdir('app') # convergence CLI
 endif
 
-if get_option('tests')
+if get_option('tests') and not meson.is_subproject()
     subdir('tests')
 endif
 
-if get_option('install_lib')
+if get_option('install_lib') and not meson.is_subproject()
     install_subdir('include/convergence', install_dir: get_option('includedir'))
 endif
