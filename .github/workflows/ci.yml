@@ -74,16 +74,23 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install check dependencies
+      - name: Install compilation dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y meson ninja-build clang-19 clang-format-19 clang-tidy-19
+          sudo apt-get install -y meson ninja-build clang-19
+      
+      - name: Install lint and format dependencies from apt.llvm.org
+        run: |
+          wget https://apt.llvm.org/llvm.sh
+          chmod +x llvm.sh
+          sudo ./llvm.sh 23
+          sudo apt-get install -y clang-format-23 clang-tidy-23
 
-      - name: Override Clang tools with older versions
+      - name: Override Clang tools with specific versions
         run: |
           sudo ln -sf "$(command -v clang-format-19)" /usr/local/bin/clang-format
-          sudo ln -sf "$(command -v clang-tidy-19)" /usr/local/bin/clang-tidy
-          sudo ln -sf "$(command -v run-clang-tidy-19)" /usr/local/bin/run-clang-tidy
+          sudo ln -sf "$(command -v clang-tidy-23)" /usr/local/bin/clang-tidy
+          sudo ln -sf "$(command -v run-clang-tidy-23)" /usr/local/bin/run-clang-tidy
 
       - name: Configure
         env:
