@@ -1,0 +1,9 @@
+# AI-generated file.
+#
+# CMake support is best-effort and is only intended for compatibility with
+# existing projects that already use CMake and want to introduce Convergence.
+# Meson is the primary build system for this project.
+
+@PACKAGE_INIT@
+include("${CMAKE_CURRENT_LIST_DIR}/ConvergenceTargets.cmake")
+check_required_components(Convergence)
