@@ -21,11 +21,16 @@ endif
 public_inc = include_directories('include')
 
 subdir('src') # libconvergence
-subdir('app/expr') # libexpr
-subdir('app') # convergence CLI
+
+if get_option('cli')
+    subdir('app/expr') # libexpr
+    subdir('app') # convergence CLI
+endif
 
 if get_option('tests')
     subdir('tests')
 endif
 
-install_subdir('include/convergence', install_dir: get_option('includedir'))
+if get_option('install_lib')
+    install_subdir('include/convergence', install_dir: get_option('includedir'))
+endif

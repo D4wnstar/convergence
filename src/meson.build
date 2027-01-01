@@ -10,18 +10,20 @@ libconvergence = library(
     'convergence',
     convergence_sources,
     include_directories: public_inc,
-    install: true,
+    install: get_option('install_lib'),
 )
+
+if get_option('install_lib')
+    pkgconfig = import('pkgconfig')
+    pkgconfig.generate(
+        libconvergence,
+        name: 'convergence',
+        description: 'An extensible C++ numerical solver harness',
+        version: meson.project_version(),
+    )
+endif
 
 convergence_dep = declare_dependency(
     link_with: libconvergence,
     include_directories: public_inc,
-)
-
-pkgconfig = import('pkgconfig')
-pkgconfig.generate(
-    libconvergence,
-    name: 'convergence',
-    description: 'An extensible C++ numerical solver harness',
-    version: meson.project_version(),
 )

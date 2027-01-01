@@ -16,14 +16,16 @@ test('test ODE experiments', ode_experiments_test, suite: 'ode')
 test('test Table', table_test, suite: 'ir')
 
 # CLI and libexpr tests
-cli_deps = [convergence_dep, doctest_impl_dep, libexpr_dep, cli11_dep]
-app_include = include_directories('../app')
+if get_option('cli')
+    cli_deps = [convergence_dep, doctest_impl_dep, libexpr_dep, cli11_dep]
+    app_include = include_directories('../app')
 
-parser_test = executable(
-    'test-parser',
-    'cli/parser.cpp',
-    dependencies: cli_deps,
-    include_directories: app_include,
-)
+    parser_test = executable(
+        'test-parser',
+        'cli/parser.cpp',
+        dependencies: cli_deps,
+        include_directories: app_include,
+    )
 
-test('test parser', parser_test, suite: 'cli')
+    test('test parser', parser_test, suite: 'cli')
+endif
